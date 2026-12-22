@@ -1,0 +1,15 @@
+{
+  "name": "webgba",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ブラウザで動くGBAエミュレータ（自前実装）とホームブリュー開発の入口",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.js",
+    "build:roms": "node tools/build-roms.js",
+    "test": "node --test tests/",
+    "shots": "node scripts/headless-shots.js",
+    "bench": "node scripts/bench.js"
+  },
+  "license": "MIT"
+}
