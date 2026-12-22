@@ -2,14 +2,19 @@
   "name": "webgba",
   "version": "0.1.0",
   "private": true,
-  "description": "ブラウザで動くGBAエミュレータ（自前実装）とホームブリュー開発の入口",
+  "description": "mGBA(Wasm)を使ったブラウザGBA実行環境とホームブリュー開発の入口",
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.js",
+    "vendor": "node scripts/vendor-mgba.js",
     "build:roms": "node tools/build-roms.js",
+    "install:browser": "node scripts/install-browser.js",
     "test": "node --test tests/",
-    "shots": "node scripts/headless-shots.js",
-    "bench": "node scripts/bench.js"
+    "test:browser": "node scripts/headless-test.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@thenick775/mgba-wasm": "1.1.1",
+    "playwright-core": "1.66.1"
+  }
 }
