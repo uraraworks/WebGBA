@@ -1,4 +1,4 @@
-// キーボード / タッチ入力。コア(SDL)側のキーボード処理は使わず、ここで押下状態を管理して
+// キーボード / ゲームパッド入力（画面上のバーチャルパッドは vpad.js）。コア(SDL)側のキーボード処理は使わず、ここで押下状態を管理して
 // player.press/release に渡す（埋め込み時にフォーカス範囲を制御しやすくするため）。
 
 export const DEFAULT_KEYMAP = {
@@ -17,7 +17,7 @@ export const DEFAULT_KEYMAP = {
 };
 
 /** 同じGBAボタンに複数キーが割り当たっていても、全て離されるまで押下を維持する */
-class ButtonState {
+export class ButtonState {
   constructor(player) {
     this.player = player;
     this.sources = new Map(); // button -> Set(sourceId)
@@ -82,70 +82,53 @@ export function attachInput(target, player, { keymap = DEFAULT_KEYMAP, enabled =
 }
 
 /**
- * タッチボタン。root 内の [data-btn] 要素がボタン、[data-dpad] 要素は十字キー（中心からの方向で判定、斜め可）。
- * マルチタッチ対応。pointer capture で指が外れても離すまで維持する。
+ * ゲームパッド（Gamepad API, standard マッピング）。押下は `pad:<index>:<button>` という入力元で ButtonState に渡す。
+ * 配置は任天堂式（右=A、下=B）。左スティックも十字キーとして扱う（しきい値 0.5）。
+ * 接続イベント（gamepadconnected）が来てから requestAnimationFrame でポーリングし、全て外れたら止める。
  */
-export function attachTouch(root, player, state) {
-  const pointers = new Map(); // pointerId -> {buttons:Set}
-  const set = (id, buttons) => {
-    const prev = pointers.get(id) || new Set();
-    for (const b of prev) if (!buttons.has(b)) state.up(b, `touch:${id}`);
-    for (const b of buttons) if (!prev.has(b)) state.down(b, `touch:${id}`);
-    pointers.set(id, buttons);
-    root.querySelectorAll('[data-btn]').forEach((el) => {
-      const on = [...pointers.values()].some((s) => s.has(el.dataset.btn));
-      el.classList.toggle('pressed', on);
-    });
-  };
-  const resolve = (e) => {
-    const el = e.target.closest('[data-btn],[data-dpad]');
-    if (!el || !root.contains(el)) return new Set();
-    if (el.dataset.btn) return new Set([el.dataset.btn]);
-    const r = el.getBoundingClientRect();
-    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    const s = new Set();
-    const dead = 0.3;
-    if (dx > dead) s.add('right');
-    if (dx < -dead) s.add('left');
-    if (dy > dead) s.add('down');
-    if (dy < -dead) s.add('up');
-    return s;
-  };
-  const dpadOf = new Map(); // pointerId -> 十字キー要素（スライド操作用）
-  root.addEventListener('pointerdown', (e) => {
-    const s = resolve(e);
-    if (!s.size) return;
-    e.preventDefault();
-    player.resumeAudio?.();
-    e.target.setPointerCapture?.(e.pointerId);
-    const dpad = e.target.closest('[data-dpad]');
-    if (dpad) dpadOf.set(e.pointerId, dpad);
-    set(e.pointerId, s);
+export const GAMEPAD_MAP = { 1: 'a', 0: 'b', 4: 'l', 5: 'r', 6: 'l', 7: 'r', 8: 'select', 9: 'start', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+export function gamepadButtons(gp, threshold = 0.5) {
+  const out = new Set();
+  if (!gp || !gp.connected) return out;
+  gp.buttons.forEach((b, i) => {
+    const name = GAMEPAD_MAP[i];
+    if (name && (b.pressed || b.value > threshold)) out.add(name);
   });
-  root.addEventListener('pointermove', (e) => {
-    const dpad = dpadOf.get(e.pointerId);
-    if (!dpad || !pointers.has(e.pointerId)) return;
-    set(e.pointerId, resolve({ target: dpad, clientX: e.clientX, clientY: e.clientY }));
-  });
-  const end = (e) => {
-    dpadOf.delete(e.pointerId);
-    if (!pointers.has(e.pointerId)) return;
-    set(e.pointerId, new Set());
-    pointers.delete(e.pointerId);
-  };
-  root.addEventListener('pointerup', end);
-  root.addEventListener('pointercancel', end);
-  root.addEventListener('contextmenu', (e) => e.preventDefault());
+  const [x = 0, y = 0] = gp.axes || [];
+  if (x > threshold) out.add('right');
+  if (x < -threshold) out.add('left');
+  if (y > threshold) out.add('down');
+  if (y < -threshold) out.add('up');
+  return out;
 }
-
-/** タッチボタンのHTML（index/embed共用） */
-export function touchControlsHTML() {
-  return `
-  <div class="tc-shoulder"><button type="button" data-btn="l">L</button><button type="button" data-btn="r">R</button></div>
-  <div class="tc-main">
-    <div class="tc-dpad" data-dpad aria-label="十字キー"><span class="u"></span><span class="d"></span><span class="l"></span><span class="r"></span></div>
-    <div class="tc-ab"><button type="button" data-btn="b" class="b">B</button><button type="button" data-btn="a" class="a">A</button></div>
-  </div>
-  <div class="tc-sys"><button type="button" data-btn="select">SELECT</button><button type="button" data-btn="start">START</button></div>`;
+export function attachGamepad(player, state, { getGamepads = () => navigator.getGamepads?.() || [] } = {}) {
+  const held = new Map(); // index -> Set(button)
+  let raf = 0;
+  const poll = () => {
+    raf = 0;
+    const pads = [...getGamepads()].filter(Boolean);
+    const seen = new Set();
+    for (const gp of pads) {
+      seen.add(gp.index);
+      const now = gamepadButtons(gp);
+      const prev = held.get(gp.index) || new Set();
+      for (const b of prev) if (!now.has(b)) state.up(b, `pad:${gp.index}:${b}`);
+      for (const b of now) if (!prev.has(b)) {
+        player.resumeAudio?.();
+        state.down(b, `pad:${gp.index}:${b}`);
+      }
+      held.set(gp.index, now);
+    }
+    for (const [i, prev] of held) {
+      if (seen.has(i)) continue;
+      for (const b of prev) state.up(b, `pad:${i}:${b}`);
+      held.delete(i);
+    }
+    if (pads.length) raf = requestAnimationFrame(poll);
+  };
+  const start = () => raf || (raf = requestAnimationFrame(poll));
+  window.addEventListener('gamepadconnected', start);
+  window.addEventListener('gamepaddisconnected', start);
+  if ([...getGamepads()].some(Boolean)) start();
+  return { poll, held, connected: () => held.size };
 }
