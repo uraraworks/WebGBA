@@ -1,6 +1,6 @@
-﻿# WebGBA v0.2
+﻿# WebGBA v0.3
 
-ブラウザで動く GBA 実行環境と、ホームブリュー開発の入口をまとめた試作です。v0.2 で、ブラウザだけで C のゲームを書いて・ビルドして・動かして・共有できる VSCode 風の**スタジオ画面**（`studio.html`）を追加しました。
+ブラウザで動く GBA 実行環境と、ホームブリュー開発の入口をまとめた試作です。v0.2 で、ブラウザだけで C のゲームを書いて・ビルドして・動かして・共有できる VSCode 風の**スタジオ画面**（`studio.html`）を追加しました。v0.3 で、プレイヤーと埋め込みプレイヤーに画面上の**バーチャルパッド**（マルチタッチ）と**ゲームパッド**対応を追加しました。
 エミュレーションには **mGBA（MPL-2.0）の WebAssembly 版**を無改変で使い、WebGBA はその周りのフロントエンド・埋め込み・開発用ツールを提供します。
 目的は「作って、すぐブラウザで公開できる環境」の土台です。**商用ROM・BIOS は同梱していません**（mGBA 内蔵の HLE BIOS で動作）。
 
@@ -42,7 +42,19 @@ npm.cmd run serve          # http://127.0.0.1:8080/ で web/ を配信
   | START | Enter |
   | SELECT | Shift / Backspace |
 
-- **タッチボタン**: 「タッチボタン」をオン（タッチ端末では初期値オン）。十字キーは斜め入力・スライド対応、マルチタッチ可。
+- **バーチャルパッド**（v0.3）: 十字キー / A・B / L・R / START・SELECT の画面上ボタン。
+  - マルチタッチ（十字キーと A の同時押し、4 本同時など）。十字キーは指を滑らせて方向を変えられ、8 方向（各 45°、斜めを含む）。指が十字キーの外へ出ても離すまで追跡します。A→B のようにボタン間を滑らせると押し替わります。
+  - 押している間はボタンが青くなり少し縮みます（十字キーは押している方向の腕が光る）。ボタンは半透明で、不透明度を変えられます。
+  - 設定（パネルの「パッド表示」「十字キー」「配置」「サイズ」「不透明度」、ブラウザの localStorage に保存）:
+    | 項目 | 選択肢 |
+    |---|---|
+    | パッド表示 | 自動（主ポインタがタッチの端末で表示。マウス主体の端末でもタッチ操作を検出したら表示）/ 常時表示 / 非表示 |
+    | 十字キー | 左 / 右（A・B は反対側） |
+    | 配置 | 自動（縦長の画面は画面の下、横長は画面に重ねる）/ 画面に重ねる / 画面の下 |
+    | サイズ | 60〜160% |
+    | 不透明度 | 15〜100%（押下中は +40%） |
+  - キーボード・ゲームパッドと同時に使えます。同じボタンを複数の入力で押しても、全部離すまで押下が続きます。パッドを触ってもキーボードのフォーカスは移りません。
+- **ゲームパッド**（v0.3、Gamepad API の standard マッピング）: 右ボタン=A / 下ボタン=B / LB・RB（LT・RT）=L・R / Back=SELECT / Start=START / 十字キーと左スティック=十字キー。接続するとパネルに名前が出ます。
 - **表示**: 倍率は「自動(整数倍)」または 1x〜6x 固定。ドット補間なし。「フルスクリーン」でも整数倍を維持します。
 - **音量・ミュート**: スライダーとミュートボタン。ブラウザの自動再生制限のため、音は最初のクリック/キー入力後に鳴ります。
 - **セーブデータ**: SRAM 等はゲームが書き込むと自動でこのブラウザの **localStorage** に保存されます（キーは ROM ヘッダのタイトル+ゲームコード。ROM を作り直しても引き継がれます）。
@@ -59,8 +71,12 @@ npm.cmd run serve          # http://127.0.0.1:8080/ で web/ を配信
         width="480" height="350" allow="autoplay; fullscreen; gamepad" style="border:0"></iframe>
 ```
 
-クエリ: `rom`（必須）/ `autoplay=1`（既定はクリックで開始）/ `controls=0` / `touch=auto|1|0` / `debug=1` / `volume=0-100` / `muted=1`。
+クエリ: `rom`（必須）/ `autoplay=1`（既定はクリックで開始）/ `controls=0` / `debug=1` / `volume=0-100` / `muted=1`。
 `rom` は embed.html から見た相対 URL か絶対 URL です。
+
+バーチャルパッド: `vpad=auto|on|off`（v0.1 の `touch=auto|1|0` も可）/ `vpadSide=left|right` / `vpadPlace=auto|overlay|below` / `vpadSize=60-160` / `vpadOpacity=15-100`。
+クエリで指定した項目は、閲覧者が保存した設定より優先します。閲覧者はバーの 🎮 から設定を変えられ、変えた項目は保存されます（そのページ表示中はクエリ指定より閲覧者の変更が優先）。設定は embed.html のオリジンの localStorage に入るので、同じオリジンのプレイヤーと共有されます。
+`controls=0` の場合は 🎮 が無いので、閲覧者は設定を変えられません。
 
 ### script タグ
 
@@ -69,7 +85,7 @@ npm.cmd run serve          # http://127.0.0.1:8080/ で web/ を配信
 <div data-webgba-rom="roms/game.gba" data-webgba-scale="2" data-webgba-autoplay="1"></div>
 ```
 
-`data-webgba-rom` はホストページ基準で解決されます。属性: `data-webgba-scale` / `data-webgba-autoplay` / `data-webgba-controls="0"`。
+`data-webgba-rom` はホストページ基準で解決されます。属性: `data-webgba-scale` / `data-webgba-autoplay` / `data-webgba-controls="0"` / `data-webgba-vpad="on"` / `data-webgba-vpad-side` / `data-webgba-vpad-place` / `data-webgba-vpad-size` / `data-webgba-vpad-opacity`。
 
 ### JavaScript API
 
@@ -80,6 +96,9 @@ await p.call('pause');                            // resume / reset / setVolume(
 await p.call('saveState'); await p.call('loadState');
 await p.call('press', 'a'); await p.call('release', 'a');
 const s = await p.call('getStatus');              // { fps, frames, frameMsAvg, frameMsMax, paused, rom, version }
+// WebGBA.embed のオプション: vpad: 'on', vpadSide, vpadPlace, vpadSize, vpadOpacity
+await p.call('setVirtualPad', { side: 'right', size: 120 }); // 変更して保存。戻り値は現在の設定
+await p.call('getVirtualPad');                    // { settings, visible, pressed: ['a', ...] }
 ```
 
 実体は `embed.html` を iframe で読み込み、`postMessage`（`{webgba:'cmd', id, cmd, args}` → `{webgba:'reply', id, ok, result|error}`）で操作します。
@@ -160,6 +179,7 @@ npm.cmd test                   # 単体テスト（アセンブラ符号化、RO
 npm.cmd run install:browser    # 初回のみ: テスト用 Chromium を node_modules 内に取得
 npm.cmd run test:browser       # ヘッドレス総合テスト → docs/evidence/ にスクショと report.json
 npm.cmd run test:studio        # スタジオのヘッドレス総合テスト → docs/evidence/1x-studio-*.png と studio-report.json（要 fetch:toolchain）
+npm.cmd run test:vpad          # バーチャルパッドのヘッドレステスト（CDP で複数指タッチ）→ docs/evidence/2x-vpad-*.png と vpad-report.json
 ```
 
 ## ファイル構成
@@ -177,7 +197,9 @@ web/                    静的公開ディレクトリ（そのままホステ�
   studio/samples/       スタジオ同梱サンプル（sprite-demo）
   vendor/monaco/        Monaco Editor（MIT、min/vs の一部）
   js/player.js          mGBAラッパ（ROM読込・セーブ・ステート・音量・統計）
-  js/input.js           キーボード/タッチ入力    js/screen.js  整数倍スケール/フルスクリーン
+  js/input.js           キーボード/ゲームパッド入力    js/screen.js  整数倍スケール/フルスクリーン
+  js/vpad.js, css/vpad.css   バーチャルパッド（index / embed 共用）
+  roms/input-test.gba   入力確認ROM（10ボタンの押下をブロック表示。テスト用、自作）
   js/app.js, embed-app.js, build-app.js        各ページのUI
   js/build/             ブラウザ内ビルド（toolchain.js: パイプライン, worker.js: Web Worker）
   devkit/c-min/         ブラウザ内ビルド用の gba.h / crt0.s / gba.ld / main.c
@@ -214,8 +236,15 @@ docs/evidence/          ヘッドレステストのスクリーンショット�
 - localStorage は 1 オリジン約 5MB。セーブ（例 32KB）とステートは base64 で保存されます。大きいステートは保存できない場合があります（そのタブ内では保持）。
 - 同じオリジンで同じ ROM（同じヘッダ）を複数のプレイヤー/タブで同時に動かすと、セーブを共有し後勝ちで上書きされます。
 - `?rom=` で別オリジンの ROM を読む場合、配信元の CORS 許可が必要です。
-- コアの SDL キーボード処理は無効化し、WebGBA 側でキー入力を扱います。キー割り当ての変更 UI とゲームパッド対応は未実装です。
-- タッチ操作はマウスの pointer イベントで自動テストしたのみで、実機のタッチ端末では未確認です。
+- コアの SDL キーボード処理は無効化し、WebGBA 側でキー入力を扱います。キー割り当ての変更 UI は未実装です。
+
+### バーチャルパッド・ゲームパッド（v0.3）の制限
+- マルチタッチは**ヘッドレス Chromium に CDP（`Input.dispatchTouchEvent`）で送った合成タッチ**で確認しただけです。実機のスマートフォン・タブレット（iOS Safari / Android Chrome）では試していません。指の太さ、OS のジェスチャ（端からのスワイプ、3 本指操作など）との干渉、反応の遅れは未確認です。
+- ゲームパッドは `navigator.getGamepads` を差し替えた**スタブ**で確認しただけです。実物のコントローラでは未確認で、標準（standard）マッピング以外の配置は考慮していません。ボタン割り当ての変更、振動はありません。
+- 自動表示の判定は CSS の `(pointer: coarse)` と、最初のタッチ操作の検出です。タッチとマウスの両方を持つ端末では、触るまで表示されないことがあります（「常時表示」にすると確実）。
+- 縦長の画面では整数倍スケールのため画面が小さくなります（幅 412px の端末では 1 倍）。
+- 「画面に重ねる」配置では、ボタンがゲーム画面の端（左下・右下・上の角・下中央）を半透明で覆います。
+- 十字キーの不感帯（半径の 22%）と方向の区切り（45° ごと）は固定です。
 - ブラウザ内ビルドは libc なしの最小構成のみ。`#include <stdio.h>` 等や libtonc は使えません。グルーの Node 判定を実行時に置換する方式は、ツールチェーンの版が変わると動かなくなる可能性があります。
 - devkitPro / Butano テンプレートはビルド未検証。
 - サンプル ROM はロゴ領域が空のため実機では起動しません。
@@ -231,8 +260,8 @@ docs/evidence/          ヘッドレステストのスクリーンショット�
 
 ## 次の段階
 
-1. 実ブラウザ（Chrome / Firefox / Safari、モバイル）での動作と fps 計測、タッチ操作の実機確認。
-2. ゲームパッド（Gamepad API）対応とキー割り当て UI。
+1. 実ブラウザ（Chrome / Firefox / Safari、モバイル）での動作と fps 計測、バーチャルパッドの実機確認（iOS Safari / Android Chrome）と実物のゲームパッドでの確認。
+2. キー・ゲームパッドの割り当て変更 UI、連射ボタン、振動（Vibration API）、縦画面で整数倍以外の拡大を選べる表示。
 3. セーブ/ステートの保存先を IndexedDB に移し、複数スロット・容量の余裕を確保。
 4. コア 2.x（スレッド版）をオプションで選べるようにし、COOP/COEP 付き配信（または coi-serviceworker）の手順を用意。
 5. スタジオの拡張: libtonc（パッケージ同梱のアーカイブ）と newlib のリンク、`.S`/C++ 対応、音声アセット変換、変更ファイルだけ再コンパイルする差分ビルド、Monaco に gcc 由来の補完（clangd の Wasm 等）、プロジェクトの GitHub Gist 連携など URL 上限を超える共有手段。

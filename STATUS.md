@@ -1,6 +1,55 @@
-# STATUS (WebGBA v0.2 / スタジオ追加)
+# STATUS (WebGBA v0.3 / バーチャルパッド追加)
 
 最終更新: 2026-12-22
+
+# v0.3: バーチャルパッド（BRIEF-VIRTUALPAD.md）
+
+## 完了
+- [x] `web/js/vpad.js` + `web/css/vpad.css`（index / embed 共用）。v0.1 の簡易タッチボタン（`attachTouch`）は置き換えて削除
+- [x] 十字キー / A・B / L・R / START・SELECT。Pointer Events で指ごとに追跡するマルチタッチ
+- [x] 十字キー: 8 方向（各 45°、不感帯は半径の 22%）。指を滑らせて方向を変えられ、十字キーの外へ出ても離すまで追跡。ボタン間もスライドで押し替え
+- [x] 表示: 自動（`pointer: coarse`、またはタッチ操作を一度検出したら表示）/ 常時 / 非表示。十字キーの左右、配置（自動=縦長は画面の下・横長は重ねる / 画面に重ねる / 画面の下）、サイズ 60〜160%、不透明度 15〜100%。localStorage `webgba:vpad` に保存
+- [x] 押下の見た目: 青＋縮小、`aria-pressed`、十字キーは方向の腕が光る。通常は半透明（既定 55%、押下中 +40%）
+- [x] 埋め込み: iframe 内で動作。クエリ `vpad / vpadSide / vpadPlace / vpadSize / vpadOpacity`（旧 `touch` も可）、`webgba-embed.js` のオプションと data 属性、JS API `setVirtualPad / getVirtualPad`、バーの 🎮 で設定パネル
+- [x] 競合しない: キーボード・ゲームパッド・パッドの押下は入力元ごとに `ButtonState` で数え、全部離すまで押下を維持。パッドは pointerdown を preventDefault するのでフォーカスを奪わない。非表示にした時・ウィンドウのフォーカスが外れた時・配置を切り替えた時は、パッドの押下をすべて解除
+- [x] ゲームパッド（Gamepad API、standard マッピング）を追加（BRIEF の「ゲームパッド入力と競合しない」を確認するため）
+- [x] 入力確認 ROM `web/roms/input-test.gba`（528B、gbasm で自作）: 10 ボタンの押下を画面上のブロックの色で表示
+
+## テスト結果（2026-12-22 最終実行）
+- `npm.cmd test`: **30 件中 30 合格**（v0.2 の 22 件 + 入力確認 ROM の再現性 1 件 + vpad/ゲームパッド 7 件: 8 方向の境界と不感帯、設定の正規化、埋め込みクエリ、配置「自動」、保存/読込、ゲームパッドのマッピング、入力元が重なった時の ButtonState）
+- `npm.cmd run test:vpad`（ヘッドレス Chromium、タッチは CDP `Input.dispatchTouchEvent` で複数指を送信）: **12 項目中 12 合格、コンソール error/pageerror 0 件**。確認は入力確認 ROM の画面の画素（= ROM が KEYINPUT で読んだ値）
+  1. 自動表示: `pointer: coarse=false` なら非表示 → 画面をタップすると表示（横長なので重ねる配置）
+  2. 十字キー右 + A を別の指で → ROM に [right, a]。A だけ離すと [right]、全部離すと []。見た目（pressed / aria-pressed / 腕の点灯）
+  3. B を押したまま、もう 1 本の指で十字キーをスライド: 右 → 右上 → 上 → 左上 → 左 → 左下 → 下 → 右下 → 十字キーの外（右下のまま）→ 中心（中立）。その間 B を維持
+  4. B から A へ指を滑らせると B → A に押し替わる
+  5. L / R / SELECT / START を 4 本同時
+  6. キーボード: →キーとパッドの右を重ねても、片方を離した時点では解除されない。タッチ後もフォーカスは #screen のまま、X キーが効く
+  7. ゲームパッド（スタブ）: A を重ねても同様。左スティック斜め + パッドの B → [left, down, b]
+  8. 設定: 十字キー右・サイズ 140%（幅 144→202px）・不透明度 30%・画面の下 → 反映。画面の下の配置でも同時押しが届く。リロード後も保持
+  9. 押下中に「非表示」→ パッドが消えて押下も解除
+  10. isMobile（412×860、`pointer: coarse`）: 自動で表示、縦長なので自動的に画面の下。ボタン 7 個が互いにも画面にも重ならない。3 本指（右下 + B + A）
+  11. 埋め込み（`WebGBA.embed(..., {vpad:'on'})` の iframe 内）: 右上 + A。`setVirtualPad` と 🎮 パネル
+  12. コンソールエラー 0
+- `npm.cmd run test:browser`（v0.1 総合）: **15/15 合格**（タッチ項目はバーチャルパッドのマウス操作に変更）
+- `npm.cmd run test:studio`（v0.2 総合）: **16/16 合格**
+- 証跡: `docs/evidence/20-vpad-overlay.png` 〜 `25-vpad-embed.png`, `vpad-report.json`
+
+## 途中で分かったこと
+- Playwright の `hasTouch: true` を付けると Chromium は `pointer: coarse` を返す。マウス主体の端末のテストは hasTouch 無しで行った（CDP のタッチは hasTouch 無しでも `pointerType=touch` の Pointer Events として届く）。
+- CDP `Input.dispatchTouchEvent` の `touchEnd` は「離す指」を渡す必要があった（残す指を渡すと別の指が離れた）。
+
+## 既知の制限（v0.3）
+- 実機のタッチ端末（iOS Safari / Android Chrome）と実物のゲームパッドでは**未確認**。確認したのは CDP の合成タッチと Gamepad API のスタブだけ
+- 自動表示はタッチとマウスを両方持つ端末だと、触るまで出ないことがある
+- 縦画面では整数倍スケールのため画面が小さい（幅 412px で 1 倍）
+- 「画面に重ねる」ではゲーム画面の端をボタンが覆う。十字キーの不感帯・角度の区切りは固定。割り当て変更・連射・振動なし
+
+## 次にやること（v0.3 以降）
+- 実機（iOS / Android）でのタッチ確認、実物のゲームパッドでの確認
+- キー・パッドの割り当て変更 UI、連射、振動
+- 縦画面向けに整数倍以外の拡大を選べる表示
+
+---
 
 # v0.2: スタジオ（BRIEF-STUDIO.md）
 
