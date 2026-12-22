@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-22T13:49:54.681Z",
+  "env": {
+    "browser": "chromium 161.0.8219.4",
+    "headless": true,
+    "platform": "win32",
+    "node": "v26.13.1",
+    "touch": "CDP Input.dispatchTouchEvent"
+  },
+  "results": [
+    {
+      "name": "自動表示: マウス主体の端末では非表示、タッチ操作を検出すると表示",
+      "ok": true,
+      "detail": "pointer:coarse=false → 非表示、画面をタップ → 表示（配置=自動 → 横長なので overlay）"
+    },
+    {
+      "name": "マルチタッチ: 十字キー右 + A を別の指で同時押し → ROM に right と a が同時に届く",
+      "ok": true,
+      "detail": "ROM [a,right]、A の見た目 pressed/aria-pressed=true、十字キー右の腕が点灯 → A だけ離すと [right] → 全部離すと []"
+    },
+    {
+      "name": "スライド入力: 十字キーを押したまま指を滑らせて 8 方向（斜め含む）を切替、B は別の指で押しっぱなし",
+      "ok": true,
+      "detail": "right → right+up → up → left+up → left → left+down → down → right+down → right+down → 中立（その間 B 押下を維持）"
+    },
+    {
+      "name": "ボタン間スライド: B を押した指を A へ滑らせると B→A に押し替わる",
+      "ok": true,
+      "detail": "B → A → なし"
+    },
+    {
+      "name": "4本同時: L / R / SELECT / START を同時押し",
+      "ok": true,
+      "detail": "ROM [select,start,r,l]"
+    },
+    {
+      "name": "キーボードと競合しない: →キー押下中にパッドの右を押して離しても right は維持、キーを離すと解除。フォーカスも奪わない",
+      "ok": true,
+      "detail": "キー+パッド重複で解除されない、タッチ後もフォーカス=#screen、X キーで a"
+    },
+    {
+      "name": "ゲームパッドと競合しない: パッドの A を押したまま（Gamepad APIの）A を離しても維持",
+      "ok": true,
+      "detail": "A 重複OK、左スティック斜め+パッドB → [b,left,down]、表示「ゲームパッド接続: Test Gamepad (STANDARD)」"
+    },
+    {
+      "name": "設定: 十字キーを右へ・サイズ140%・不透明度30%・画面の下に配置 → 反映され、リロード後も保持",
+      "ok": true,
+      "detail": "十字キー右・幅 144→202px・opacity 0.3・画面の下; リロード後 {\"mode\":\"auto\",\"side\":\"right\",\"place\":\"below\",\"size\":140,\"opacity\":30}"
+    },
+    {
+      "name": "設定: 非表示にするとパッドが消え、押下中の入力も解除される",
+      "ok": true,
+      "detail": "非表示 → パッドと下の枠が hidden、A の押下が解除"
+    },
+    {
+      "name": "タッチ端末（isMobile）: 自動で最初から表示され、縦画面で操作できる",
+      "ok": true,
+      "detail": "pointer:coarse=true で自動表示・縦長で自動的に画面の下（ボタン7個の重なりなし）、3本指（右下+B+A）→ [a,b,right,down]"
+    },
+    {
+      "name": "埋め込み（iframe内）: vpad=on でパッドが出て、マルチタッチ・斜めが ROM に届く。🎮 で設定を開ける",
+      "ok": true,
+      "detail": "iframe 内で [a,right,up]、setVirtualPad({side:'right'}) → right、🎮 パネル表示"
+    },
+    {
+      "name": "コンソールエラー 0件",
+      "ok": true,
+      "detail": "error/pageerror=0, warning=8"
+    }
+  ],
+  "console": {
+    "errors": [],
+    "warningKinds": {
+      "The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio": 4,
+      "[.WebGL-0x…]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due": 4
+    }
+  }
+}

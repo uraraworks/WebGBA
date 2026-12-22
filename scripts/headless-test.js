@@ -124,16 +124,17 @@ await check('メイン: キーボード（→で移動、Xで色変更=Aボタ�
   return `x ${before.x}→${after.x}, 色 index 0→1`;
 });
 
-// 3. タッチボタン（マウスのpointerイベントで代用）
-await check('メイン: タッチボタン（十字キー左・A）', async () => {
-  await page.check('#chkTouch');
+// 3. バーチャルパッド（マウスのpointerイベントで代用。マルチタッチは scripts/vpad-test.js）
+await check('メイン: バーチャルパッド（十字キー左・A、マウス操作）', async () => {
+  await page.selectOption('#vpadSettings [data-k="mode"]', 'on');
+  await page.selectOption('#vpadSettings [data-k="place"]', 'below'); // 画素判定のため画面に重ねない
   const before = await findSquare(page, screen);
-  const dpad = await page.locator('.tc-dpad').boundingBox();
+  const dpad = await page.locator('.vpad .vp-dpad').boundingBox();
   await page.mouse.move(dpad.x + 8, dpad.y + dpad.height / 2);
   await page.mouse.down();
   await waitFrames(page, 10);
   await page.mouse.up();
-  const a = await page.locator('[data-btn="a"]').boundingBox();
+  const a = await page.locator('.vpad [data-btn="a"]').boundingBox();
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
   await page.mouse.down();
   await waitFrames(page, 4);
@@ -143,7 +144,7 @@ await check('メイン: タッチボタン（十字キー左・A）', async () =
   assert(after.x < before.x, `左に動かない ${before.x}→${after.x}`);
   assert(colorIndex(after.color) === 2, `色が変わらない ${after.color}`);
   await page.screenshot({ path: path.join(outDir, '02-touch.png') });
-  await page.uncheck('#chkTouch');
+  await page.evaluate(() => window.webgba.vpad.set({ mode: 'off', place: 'auto' }));
   return `x ${before.x}→${after.x}, 色 index→2`;
 });
 
