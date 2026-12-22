@@ -35,6 +35,9 @@ export class WebGBAPlayer extends EventTarget {
     if (!this.canvas.id) this.canvas.id = 'canvas';
     this.core = await mGBA({ canvas: this.canvas });
     await this.core.FSInit();
+    // ROM読み込み前でも SDL がページ全体の keypress を preventDefault するため、起動直後に止める
+    // （止めないとスタジオのエディタ等で文字入力ができない）
+    this.core.toggleInput(false);
     this.version = `${this.core.version.projectName} ${this.core.version.projectVersion}`;
     this.dispatchEvent(new CustomEvent('ready', { detail: { version: this.version } }));
     return this;
