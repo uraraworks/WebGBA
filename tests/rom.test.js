@@ -26,3 +26,12 @@ test('ヘッダ: 先頭分岐・タイトル・固定値・チェックサム', 
   assert.ok(Buffer.from(rom).includes(Buffer.from('SRAM_V113')), 'セーブ種別の目印');
   assert.equal(Buffer.from(rom).indexOf('SRAM_V113') % 4, 0, '4バイト境界');
 });
+
+test('入力確認ROMはソースから再現でき、ヘッダが正しい', async () => {
+  const { buildInputTest } = await import('../tools/samples/input-test.js');
+  const built = buildInputTest();
+  const committed = fs.readFileSync(path.join(root, 'web', 'roms', 'input-test.gba'));
+  assert.deepEqual(Buffer.from(built), committed, 'npm run build:roms で再生成してください');
+  assert.equal(Buffer.from(built.subarray(0xa0, 0xac)).toString('latin1').replace(/\0+$/, ''), 'WEBGBA INPUT');
+  assert.equal(built[0xbd], headerChecksum(built));
+});
