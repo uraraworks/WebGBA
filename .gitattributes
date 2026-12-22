@@ -2,5 +2,10 @@
 *.bin binary
 *.png binary
 *.wasm binary
+*.sav binary
 # 同梱コアは無改変を保つため改行変換しない（SHA256SUMS.txt と一致させる）
 web/vendor/mgba/** -text
+# make はCRLFのレシピで失敗することがあるためLF固定
+Makefile text eol=lf
+*.mak text eol=lf
+*.s text eol=lf
