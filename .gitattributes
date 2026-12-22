@@ -1,3 +1,6 @@
 *.gba binary
 *.bin binary
 *.png binary
+*.wasm binary
+# 同梱コアは無改変を保つため改行変換しない（SHA256SUMS.txt と一致させる）
+web/vendor/mgba/** -text
