@@ -10,3 +10,4 @@ web/vendor/monaco/** -text
 Makefile text eol=lf
 *.mak text eol=lf
 *.s text eol=lf
+web/studio/samples/** text eol=lf

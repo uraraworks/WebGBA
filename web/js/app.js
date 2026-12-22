@@ -3,6 +3,7 @@ import { WebGBAPlayer } from './player.js';
 import { attachInput, attachTouch, touchControlsHTML } from './input.js';
 import { attachScaler, toggleFullscreen } from './screen.js';
 import { attachDebug } from './debug.js';
+import { decodeRomFragment } from './studio/share.js';
 
 const $ = (id) => document.getElementById(id);
 const SAMPLE_ROM = 'roms/webgba-demo.gba';
@@ -199,7 +200,9 @@ player.init().then(() => {
   $('coreVersion').textContent = `(${player.version})`;
   status('ROMを選択してください');
   const rom = params.get('rom');
-  if (rom) loadUrl(rom);
+  const hashRom = decodeRomFragment(location.hash); // スタジオの「プレイヤーで開く」: #rom=<base64url>
+  if (hashRom) run(() => player.loadRomBytes('shared.gba', hashRom), 'URL内のROMを読み込み中');
+  else if (rom) loadUrl(rom);
 }).catch((e) => {
   console.error(e);
   status(`コアの初期化に失敗しました: ${e.message || e}`, true);

@@ -6,6 +6,7 @@ import { WebGBAPlayer } from './player.js';
 import { attachInput, attachTouch, touchControlsHTML } from './input.js';
 import { attachScaler, toggleFullscreen } from './screen.js';
 import { attachDebug } from './debug.js';
+import { decodeRomFragment } from './studio/share.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -66,7 +67,7 @@ function showError(msg) {
 async function start(url) {
   cover.hidden = true;
   try {
-    const r = await player.loadRomUrl(url);
+    const r = url instanceof Uint8Array ? await player.loadRomBytes('shared.gba', url) : await player.loadRomUrl(url);
     canvas.focus({ preventScroll: true });
     emit('romloaded', r);
     return r;
@@ -76,7 +77,8 @@ async function start(url) {
   }
 }
 
-const romUrl = q.get('rom');
+// ROM は ?rom=URL か、スタジオが生成する #rom=<base64url>（URL内にROMを含む）
+const romUrl = decodeRomFragment(location.hash) || q.get('rom');
 const ready = player.init().then(() => emit('ready', { version: player.version }));
 ready.catch((e) => showError(`コアの初期化に失敗しました: ${e.message || e}`));
 
