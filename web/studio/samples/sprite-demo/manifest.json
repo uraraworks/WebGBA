@@ -1,0 +1,16 @@
+{
+  "name": "sprite-demo",
+  "open": [
+    "src/main.c"
+  ],
+  "files": [
+    "README.txt",
+    "assets/ball.c",
+    "assets/ball.h",
+    "assets/ball.png",
+    "include/gba.h",
+    "include/sprite.h",
+    "src/main.c",
+    "src/sprite.c"
+  ]
+}

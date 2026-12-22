@@ -60,6 +60,9 @@ export async function runTool(loader, tool, argv, files = {}, outputs = []) {
     mkdirp(FS, p.slice(0, p.lastIndexOf('/')));
     FS.writeFile(p, data);
   }
+  for (const p of outputs) mkdirp(FS, p.slice(0, p.lastIndexOf('/')));
+  // Node版グルーはツールの終了コードを process.exitCode に書くため、ホスト側に漏れないよう復元する
+  const hostExit = globalThis.process ? globalThis.process.exitCode : undefined;
   try {
     const r = mod.callMain(argv);
     if (exitCode === null) exitCode = typeof r === 'number' ? r : 0;
@@ -69,6 +72,8 @@ export async function runTool(loader, tool, argv, files = {}, outputs = []) {
       log += `\n[${tool}] ${e && e.message ? e.message : e}\n`;
       if (exitCode === null) exitCode = 1;
     }
+  } finally {
+    if (globalThis.process) globalThis.process.exitCode = hostExit;
   }
   const out = {};
   for (const p of outputs) {
@@ -149,6 +154,108 @@ export async function buildC({ loader, source, headers = {}, crt0, ldScript, lib
     timings.total = Math.round(now() - t0);
     return { ok: false, stage, log, timings };
   }
+}
+
+const dirOf = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+const baseOf = (p) => p.slice(p.lastIndexOf('/') + 1);
+
+/**
+ * 複数ファイルのプロジェクト → .gba（v0.2 スタジオ用）
+ * - 全 .c を cc1 → as、全 .s を as、ld でリンク、objcopy、ヘッダ修正。
+ * - crt0.s / *.ld がプロジェクトに無ければ defaults を使う。defaults.headers（gba.h 等）は最後の -I で参照できる。
+ * - コンパイルエラーがあっても他の .c は続けてコンパイルし、全エラーをログに出す。
+ * @param {object} a
+ * @param {Record<string, string|Uint8Array>} a.files プロジェクト相対パス → 内容（.png 等は無視）
+ * @param {{crt0:string, ldScript:string, headers?:Record<string,string>}} a.defaults
+ */
+export async function buildProject({ loader, files, defaults, libgcc = null, opt = '-O2', title = 'WEBGBA', onStage }) {
+  const timings = { cc1: 0, as: 0 };
+  let log = '';
+  const t0 = now();
+  const W = '/work/';
+  const step = async (label, kind, fn) => {
+    onStage?.(label);
+    const s = now();
+    const r = await fn();
+    const ms = Math.round(now() - s);
+    timings[kind] = (timings[kind] || 0) + ms;
+    log += `$ ${label} (exit ${r.exitCode}, ${ms}ms)\n${r.log.split(W).join('')}`;
+    return r;
+  };
+  const fail = (stage) => {
+    timings.total = Math.round(now() - t0);
+    return { ok: false, stage, log, timings };
+  };
+
+  const paths = Object.keys(files).sort();
+  const cFiles = paths.filter((p) => /\.c$/.test(p));
+  const sFiles = paths.filter((p) => /\.s$/.test(p));
+  if (!cFiles.length) {
+    log += 'エラー: .c ファイルがありません\n';
+    return fail('setup');
+  }
+  const unsupported = paths.filter((p) => /\.(S|cpp|cc|cxx)$/.test(p));
+  if (unsupported.length) log += `注意: 次のファイルはビルド対象外です（.S/.cpp は未対応）: ${unsupported.join(', ')}\n`;
+
+  const sysHeaders = Object.fromEntries(Object.entries(defaults.headers || {}).map(([k, v]) => [`${W}__sys/${k}`, v]));
+  const hdrPaths = paths.filter((p) => /\.(h|inc)$/.test(p));
+  const hdrFiles = { ...sysHeaders, ...Object.fromEntries(hdrPaths.map((p) => [W + p, files[p]])) };
+  const incDirs = [...new Set(['', ...hdrPaths.map(dirOf)])].map((d) => W + d).map((d) => d.replace(/\/$/, ''));
+  const incArgs = [...incDirs, `${W}__sys`].flatMap((d) => ['-I', d]);
+
+  const objects = {};
+  let failed = false;
+  for (const c of cFiles) {
+    const sOut = `${W}__obj/${c}.s`;
+    const r = await step(`cc1 ${c}`, 'cc1', () => runTool(loader, 'cc1',
+      ['-quiet', ...CPU, opt, '-std=gnu11', '-ffreestanding', '-Wall', ...incArgs, W + c, '-o', sOut],
+      { [W + c]: files[c], ...hdrFiles }, [sOut]));
+    if (r.exitCode !== 0 || !r.out[sOut]) {
+      failed = true;
+      continue;
+    }
+    const oOut = `${W}__obj/${c}.o`;
+    const a = await step(`as ${c}`, 'as', () => runTool(loader, 'as', [...CPU, '-o', oOut, sOut], { [sOut]: r.out[sOut] }, [oOut]));
+    if (a.exitCode !== 0) failed = true;
+    else objects[oOut] = a.out[oOut];
+  }
+  const asmList = sFiles.map((p) => [p, files[p]]);
+  const hasCrt0 = sFiles.some((p) => baseOf(p) === 'crt0.s');
+  if (!hasCrt0) asmList.unshift(['__sys/crt0.s', defaults.crt0]);
+  const objOrder = [];
+  for (const [p, text] of asmList) {
+    const oOut = `${W}__obj/${p}.o`;
+    const a = await step(`as ${p}`, 'as', () => runTool(loader, 'as', [...CPU, '-o', oOut, W + p], { [W + p]: text }, [oOut]));
+    if (a.exitCode !== 0) failed = true;
+    else {
+      objects[oOut] = a.out[oOut];
+      if (baseOf(p) === 'crt0.s') objOrder.unshift(oOut);
+      else objOrder.push(oOut);
+    }
+  }
+  if (failed) return fail('compile');
+  for (const o of Object.keys(objects)) if (!objOrder.includes(o)) objOrder.push(o);
+
+  const ldPath = paths.find((p) => /\.ld$/.test(p));
+  const ldFiles = { ...objects, [`${W}__link.ld`]: ldPath ? files[ldPath] : defaults.ldScript };
+  const ldArgs = ['-T', `${W}__link.ld`, '-o', `${W}out.elf`, ...objOrder];
+  if (libgcc) {
+    ldFiles[`${W}__sys/libgcc.a`] = libgcc;
+    ldArgs.push(`${W}__sys/libgcc.a`);
+  }
+  const ld = await step('ld', 'ld', () => runTool(loader, 'ld', ldArgs, ldFiles, [`${W}out.elf`]));
+  if (ld.exitCode !== 0 || !ld.out[`${W}out.elf`]) return fail('ld');
+  const oc = await step('objcopy', 'objcopy', () => runTool(loader, 'objcopy', ['-O', 'binary', `${W}out.elf`, `${W}out.gba`],
+    { [`${W}out.elf`]: ld.out[`${W}out.elf`] }, [`${W}out.gba`]));
+  const rom = oc.out[`${W}out.gba`];
+  if (oc.exitCode !== 0 || !rom) return fail('objcopy');
+  if (rom.length < 0xc0) {
+    log += 'エラー: 出力が GBA ヘッダ長(0xC0)未満です。crt0.s / リンカスクリプトを確認してください\n';
+    return fail('objcopy');
+  }
+  fixHeader(rom, { title, code: 'ZWSJ' });
+  timings.total = Math.round(now() - t0);
+  return { ok: true, rom, log, timings, files: { c: cFiles.length, s: asmList.length } };
 }
 
 function now() {

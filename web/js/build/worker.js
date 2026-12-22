@@ -1,5 +1,6 @@
 // ブラウザ内ビルド用 Web Worker（UIを止めないため）
-import { buildC, makeBrowserLoader, TOOL_FILES } from './toolchain.js';
+// cmd: 'warm' | 'build'（v0.1 build.html: 単一 main.c） | 'buildProject'（v0.2 スタジオ: 複数ファイル）
+import { buildC, buildProject, makeBrowserLoader, TOOL_FILES } from './toolchain.js';
 
 const TOOLCHAIN = new URL('../../vendor/toolchain/', import.meta.url).href;
 const DEVKIT = new URL('../../devkit/c-min/', import.meta.url).href;
@@ -30,7 +31,10 @@ self.onmessage = async (e) => {
       return;
     }
     devkit ??= await loadDevkit();
-    const r = await buildC({ loader, source: e.data.source, opt: e.data.opt || '-O2', ...devkit, onStage: (s) => progress(`${s} 実行中…`) });
+    const onStage = (s) => progress(`${s} 実行中…`);
+    const r = cmd === 'buildProject'
+      ? await buildProject({ loader, files: e.data.files, defaults: devkit, libgcc: devkit.libgcc, opt: e.data.opt || '-O2', title: e.data.title, onStage })
+      : await buildC({ loader, source: e.data.source, opt: e.data.opt || '-O2', ...devkit, onStage });
     self.postMessage({ id, type: 'done', result: r }, r.rom ? [r.rom.buffer] : []);
   } catch (err) {
     self.postMessage({ id, type: 'error', error: String(err && err.message ? err.message : err) });

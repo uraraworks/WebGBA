@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.js",
-    "vendor": "node scripts/vendor-mgba.js",
+    "vendor": "node scripts/vendor-mgba.js && node scripts/vendor-monaco.js",
+    "build:studio-sample": "node tools/build-studio-sample.js",
     "build:roms": "node tools/build-roms.js",
     "install:browser": "node scripts/install-browser.js",
     "fetch:toolchain": "node scripts/fetch-toolchain.js",
@@ -16,6 +17,7 @@
   "license": "MIT",
   "devDependencies": {
     "@thenick775/mgba-wasm": "1.1.1",
+    "monaco-editor": "0.58.0",
     "playwright-core": "1.66.1",
     "romdev-platform-gba": "0.14.3"
   }
