@@ -5,4 +5,6 @@ node_modules/
 __pycache__/
 /.tmp-*/
 /web/_probe.html
+# GPLツールチェーン（npm run fetch:toolchain で生成。リポジトリには含めない）
+/web/vendor/toolchain/
 /test-results/

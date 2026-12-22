@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebGBA ブラウザ内ビルド（試作）</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .build { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+    @media (max-width: 1000px) { .build { grid-template-columns: 1fr; } }
+    #src { width: 100%; height: 420px; font: 13px/1.45 ui-monospace, Consolas, monospace; background: #0f1116; color: #e6e8ee; border: 1px solid var(--line); border-radius: 6px; padding: .5rem; tab-size: 2; resize: vertical; }
+    #log { max-height: 260px; overflow: auto; font: 12px/1.4 ui-monospace, Consolas, monospace; background: #0f1116; border: 1px solid var(--line); border-radius: 6px; padding: .5rem; white-space: pre-wrap; margin: 0; }
+    .note { font-size: .85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>WebGBA <small>ブラウザ内ビルド（試作）</small></h1>
+    <nav><a href="index.html">プレイヤー</a><a href="embed-sample.html">埋め込みサンプル</a><a href="licenses.html">ライセンス</a></nav>
+  </header>
+  <main class="build">
+    <section class="panel">
+      <div class="row">
+        <button type="button" class="btn primary" id="btnBuild">ビルドして実行</button>
+        <select id="opt"><option>-O2</option><option>-Os</option><option>-O0</option></select>
+        <button type="button" class="btn" id="btnDownload" disabled>ROMをダウンロード</button>
+        <button type="button" class="btn" id="btnResetSrc">サンプルに戻す</button>
+      </div>
+      <textarea id="src" spellcheck="false" aria-label="Cソース (main.c)"></textarea>
+      <p class="status" id="status" role="status">準備中…</p>
+      <pre id="log"></pre>
+      <p class="note">
+        経路: cc1 → as → ld → objcopy（arm-none-eabi-gcc 14.2 / binutils 2.42 の Wasm 版、Web Worker 内で実行）。
+        libc なしの最小構成です（<code>#include "gba.h"</code> のみ、<a href="devkit/c-min/gba.h">gba.h</a> / <a href="devkit/c-min/crt0.s">crt0.s</a> / <a href="devkit/c-min/gba.ld">gba.ld</a>）。
+        本格的な開発は README の devkitPro / Butano 手順を使ってください。
+      </p>
+    </section>
+    <section class="stage" id="stage">
+      <div class="screen-box" id="screenBox">
+        <canvas id="screen" width="240" height="160" tabindex="0" aria-label="GBA画面"></canvas>
+        <div class="screen-msg" id="screenMsg">「ビルドして実行」でここに表示されます</div>
+        <div class="debug" id="debug" hidden></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/build-app.js"></script>
+</body>
+</html>

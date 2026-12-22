@@ -9,12 +9,14 @@
     "vendor": "node scripts/vendor-mgba.js",
     "build:roms": "node tools/build-roms.js",
     "install:browser": "node scripts/install-browser.js",
+    "fetch:toolchain": "node scripts/fetch-toolchain.js",
     "test": "node --test tests/",
     "test:browser": "node scripts/headless-test.js"
   },
   "license": "MIT",
   "devDependencies": {
     "@thenick775/mgba-wasm": "1.1.1",
-    "playwright-core": "1.66.1"
+    "playwright-core": "1.66.1",
+    "romdev-platform-gba": "0.14.3"
   }
 }
