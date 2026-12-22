@@ -115,7 +115,7 @@ npm.cmd run serve             # → http://127.0.0.1:8080/build.html
 - ツールチェーン: npm の `romdev-platform-gba@0.14.3` に含まれる arm-none-eabi **gcc 14.2.0 / binutils 2.42** の Wasm ビルド。
   同パッケージのグルーは Node 専用ビルドのため、ブラウザでは読み込み時に `ENVIRONMENT_IS_NODE=true` の 1 箇所だけを `false` に置換して実行しています（ファイル自体は改変しない）。同パッケージ同梱の Node 用ビルドパイプラインは Windows パスの扱いで失敗したため使わず、各ツールを直接呼ぶ最小パイプライン（`web/js/build/toolchain.js`）を自作しました。
 - 構成: libc なし（`-ffreestanding`）。`web/devkit/c-min/` の自作 `gba.h` / `crt0.s` / `gba.ld` と libgcc のみ。ヘッダのチェックサムは JS で設定。
-- 実測（ヘッドレス Chromium、ローカル配信、サンプル `main.c`）: 初回 約1.04秒（約32MiBの取得と Wasm コンパイルを含む）、2回目以降 約0.3秒。詳細は STATUS.md。
+- 実測（ヘッドレス Chromium、ローカル配信、サンプル `main.c`）: 初回 約1.0〜1.1秒（約32MiBの取得と Wasm コンパイルを含む）、2回目以降 約0.3秒。詳細は STATUS.md。
 - 本格的な開発（libtonc / Butano / 画像・音声）はローカルの devkitPro を使ってください → [templates/README.md](templates/README.md)。
 
 ### 3. ホームブリュー用テンプレート

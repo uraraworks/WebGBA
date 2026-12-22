@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T13:14:02.066Z",
+  "date": "2026-12-22T13:17:28.625Z",
   "env": {
     "browser": "chromium 161.0.8219.4",
     "headless": true,
@@ -40,7 +40,7 @@
     {
       "name": "メイン: セーブステート保存→移動→読込で位置が戻る",
       "ok": true,
-      "detail": "x 132→162→132, localStorage上のステート 2268 文字(base64)"
+      "detail": "x 132→162→132, localStorage上のステート 2264 文字(base64)"
     },
     {
       "name": "メイン: リロード後も localStorage のステートを読込できる",
@@ -60,7 +60,7 @@
     {
       "name": "計測: メインページで10秒間のfps",
       "ok": true,
-      "detail": "平均 60.02fps, 毎秒 [60,60,60,60,61,60,61,60,60,60], フレーム間隔 平均16.67ms/最大19.5ms"
+      "detail": "平均 60.03fps, 毎秒 [61,60,61,61,60,60,61,61,61,60], フレーム間隔 平均16.67ms/最大20.8ms"
     },
     {
       "name": "埋め込み: embed.html?rom=…&autoplay=1 単体で起動",
@@ -70,12 +70,12 @@
     {
       "name": "埋め込み: サンプルページ（iframe / data属性 / JS API）",
       "ok": true,
-      "detail": "API: frames 61, pause/resume OK, saveState 1682B; data属性/iframe(クリック開始) 起動OK"
+      "detail": "API: frames 62, pause/resume OK, saveState 1682B; data属性/iframe(クリック開始) 起動OK"
     },
     {
       "name": "ブラウザ内ビルド: Cソース→.gba→実行（2回）",
       "ok": true,
-      "detail": "1回目 1047ms (cc1 904ms, 844B) / 2回目 293ms (cc1 285ms, 844B)"
+      "detail": "1回目 1091ms (cc1 959ms, 844B) / 2回目 330ms (cc1 322ms, 844B)"
     },
     {
       "name": "コンソールエラー 0件",
@@ -84,48 +84,48 @@
     }
   ],
   "metrics": {
-    "stateBase64Bytes": 2268,
+    "stateBase64Bytes": 2264,
     "fps": {
-      "avg": 60.02,
+      "avg": 60.03,
       "perSecond": [
-        60,
-        60,
-        60,
-        60,
         61,
         60,
         61,
+        61,
         60,
         60,
+        61,
+        61,
+        61,
         60
       ],
       "frameMsAvg": 16.67,
-      "frameMsMax": 19.5
+      "frameMsMax": 20.8
     },
     "browserBuild": [
       {
         "ok": true,
-        "wall": 1047,
+        "wall": 1091,
         "timings": {
-          "cc1": 904,
-          "as(main)": 49,
+          "cc1": 959,
+          "as(main)": 54,
           "as(crt0)": 4,
-          "ld": 49,
-          "objcopy": 26,
-          "total": 1035
+          "ld": 39,
+          "objcopy": 18,
+          "total": 1078
         },
         "size": 844
       },
       {
         "ok": true,
-        "wall": 293,
+        "wall": 330,
         "timings": {
-          "cc1": 285,
+          "cc1": 322,
           "as(main)": 2,
           "as(crt0)": 2,
-          "ld": 3,
-          "objcopy": 2,
-          "total": 293
+          "ld": 2,
+          "objcopy": 1,
+          "total": 329
         },
         "size": 844
       }
