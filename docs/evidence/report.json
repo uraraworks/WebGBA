@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T13:17:28.625Z",
+  "date": "2026-12-22T13:36:49.662Z",
   "env": {
     "browser": "chromium 161.0.8219.4",
     "headless": true,
@@ -60,7 +60,7 @@
     {
       "name": "計測: メインページで10秒間のfps",
       "ok": true,
-      "detail": "平均 60.03fps, 毎秒 [61,60,61,61,60,60,61,61,61,60], フレーム間隔 平均16.67ms/最大20.8ms"
+      "detail": "平均 60.04fps, 毎秒 [60,61,61,60,61,61,61,60,60,60], フレーム間隔 平均16.67ms/最大20.5ms"
     },
     {
       "name": "埋め込み: embed.html?rom=…&autoplay=1 単体で起動",
@@ -70,12 +70,12 @@
     {
       "name": "埋め込み: サンプルページ（iframe / data属性 / JS API）",
       "ok": true,
-      "detail": "API: frames 62, pause/resume OK, saveState 1682B; data属性/iframe(クリック開始) 起動OK"
+      "detail": "API: frames 91, pause/resume OK, saveState 1677B; data属性/iframe(クリック開始) 起動OK"
     },
     {
       "name": "ブラウザ内ビルド: Cソース→.gba→実行（2回）",
       "ok": true,
-      "detail": "1回目 1091ms (cc1 959ms, 844B) / 2回目 330ms (cc1 322ms, 844B)"
+      "detail": "1回目 1099ms (cc1 947ms, 844B) / 2回目 315ms (cc1 306ms, 844B)"
     },
     {
       "name": "コンソールエラー 0件",
@@ -86,46 +86,46 @@
   "metrics": {
     "stateBase64Bytes": 2264,
     "fps": {
-      "avg": 60.03,
+      "avg": 60.04,
       "perSecond": [
-        61,
         60,
         61,
         61,
         60,
+        61,
+        61,
+        61,
         60,
-        61,
-        61,
-        61,
+        60,
         60
       ],
       "frameMsAvg": 16.67,
-      "frameMsMax": 20.8
+      "frameMsMax": 20.5
     },
     "browserBuild": [
       {
         "ok": true,
-        "wall": 1091,
+        "wall": 1099,
         "timings": {
-          "cc1": 959,
-          "as(main)": 54,
-          "as(crt0)": 4,
-          "ld": 39,
-          "objcopy": 18,
-          "total": 1078
+          "cc1": 947,
+          "as(main)": 46,
+          "as(crt0)": 5,
+          "ld": 55,
+          "objcopy": 28,
+          "total": 1086
         },
         "size": 844
       },
       {
         "ok": true,
-        "wall": 330,
+        "wall": 315,
         "timings": {
-          "cc1": 322,
+          "cc1": 306,
           "as(main)": 2,
           "as(crt0)": 2,
           "ld": 2,
           "objcopy": 1,
-          "total": 329
+          "total": 313
         },
         "size": 844
       }

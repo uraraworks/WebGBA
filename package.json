@@ -12,7 +12,8 @@
     "install:browser": "node scripts/install-browser.js",
     "fetch:toolchain": "node scripts/fetch-toolchain.js",
     "test": "node --test tests/",
-    "test:browser": "node scripts/headless-test.js"
+    "test:browser": "node scripts/headless-test.js",
+    "test:studio": "node scripts/studio-test.js"
   },
   "license": "MIT",
   "devDependencies": {
