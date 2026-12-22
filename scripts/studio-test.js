@@ -148,6 +148,19 @@ await check('スタジオ: Monacoでキー入力→タブに未保存マーク�
   return `入力直後: タブ●・"${dirtyNow.status}" → 500ms後に保存済み`;
 });
 
+await check('スタジオ: Ctrl+F の検索ウィジェットで一致件数が出る', async () => {
+  await page.locator('#editorHost .view-lines').click();
+  await page.keyboard.press('Control+F');
+  await page.waitForSelector('#editorHost .find-widget.visible', { timeout: 5000 });
+  await page.keyboard.type('sprite_');
+  await page.waitForFunction(() => /\d+\s*\/\s*\d+|of/.test(document.querySelector('#editorHost .find-widget .matchesCount')?.textContent || ''), null, { timeout: 5000 });
+  const count = await page.textContent('#editorHost .find-widget .matchesCount');
+  await page.keyboard.press('Escape');
+  const expected = (await fileText('src/main.c')).split('sprite_').length - 1;
+  assert(new RegExp(`(/|of)\\s*${expected}\\b`).test(count), `一致件数 "${count}" / 期待 ${expected}`);
+  return `"sprite_" → ${count}`;
+});
+
 // 3. ビルド→実行→画素確認
 await check('スタジオ: ビルド＆実行→プレビューの画素（背景=編集後の赤、ボール本体色）', async () => {
   const r = await buildAndWait();

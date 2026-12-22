@@ -1,6 +1,6 @@
-﻿# WebGBA v0.1
+﻿# WebGBA v0.2
 
-ブラウザで動く GBA 実行環境と、ホームブリュー開発の入口をまとめた試作です。
+ブラウザで動く GBA 実行環境と、ホームブリュー開発の入口をまとめた試作です。v0.2 で、ブラウザだけで C のゲームを書いて・ビルドして・動かして・共有できる VSCode 風の**スタジオ画面**（`studio.html`）を追加しました。
 エミュレーションには **mGBA（MPL-2.0）の WebAssembly 版**を無改変で使い、WebGBA はその周りのフロントエンド・埋め込み・開発用ツールを提供します。
 目的は「作って、すぐブラウザで公開できる環境」の土台です。**商用ROM・BIOS は同梱していません**（mGBA 内蔵の HLE BIOS で動作）。
 
@@ -21,6 +21,7 @@ npm.cmd run serve          # http://127.0.0.1:8080/ で web/ を配信
 | ページ | 内容 |
 |---|---|
 | `index.html` | プレイヤー本体 |
+| `studio.html` | スタジオ（作る側。ビルドには要 `npm run fetch:toolchain`） |
 | `embed.html` | 埋め込み用の最小プレイヤー（iframe 用） |
 | `embed-sample.html` | 埋め込みのサンプル（iframe / script / JS API） |
 | `build.html` | ブラウザ内 C ビルド（試作、要 `npm run fetch:toolchain`） |
@@ -30,6 +31,7 @@ npm.cmd run serve          # http://127.0.0.1:8080/ で web/ を配信
 
 - **ROM を読み込む**: 画面に .gba をドラッグ＆ドロップ、または「ROMを開く」。「サンプルを実行」で同梱サンプルが起動します。
 - **URL で起動**: `index.html?rom=roms/webgba-demo.gba`（別オリジンの ROM は CORS 許可が必要）。`&debug=1` で FPS 表示。
+  ROM そのものを URL に入れる `index.html#rom=<base64url>`（スタジオの「プレイヤーで開く」が使う形式）も受け付けます。`embed.html` も同様です。
 - **キー操作**
 
   | GBA | キーボード |
@@ -89,6 +91,27 @@ const s = await p.call('getStatus');              // { fps, frames, frameMsAvg, 
 - 同パッケージの 2.x（最新 2.7.1）は pthread 版で、`Cross-Origin-Opener-Policy: same-origin` と `Cross-Origin-Embedder-Policy: require-corp` が必須です。iframe 埋め込みでは親ページ側にも隔離が必要になるため、v0.1 では採用していません。
 - HTTP(S) で配信してください（`file://` で直接開いた場合は、ブラウザが Wasm/ROM の fetch を拒否するのが一般的です。WebGBA では未検証）。
 
+## スタジオ（studio.html, v0.2）
+
+```sh
+npm.cmd install
+npm.cmd run fetch:toolchain   # ビルドに必要（約32MiB、git管理外）
+npm.cmd run serve             # → http://127.0.0.1:8080/studio.html
+```
+
+画面構成: 左にファイルツリー、中央にタブ付きエディタ、右にプレビュー（エミュレータ）とコンソール（出力 / 問題）、下にステータスバー。パネルの境界はドラッグで幅・高さを変えられ、サイズはブラウザに保存されます。
+
+- **エディタ**: [Monaco Editor](https://github.com/microsoft/monaco-editor) 0.58.0（MIT、`web/vendor/monaco/` に同梱）。C のハイライト、行番号、検索/置換（Ctrl+F / Ctrl+H）、Ctrl+B でビルド＆実行、Ctrl+S で即時保存。タブと ツリーの「●」が IndexedDB 未保存の印で、ステータスバーに保存状態を表示します。Monaco を読めない場合は textarea の簡易エディタになります（このフォールバックは自動テストしていません）。
+- **プロジェクト**: 複数ファイル（ツリーの「＋」で作成、✎で改名、✕で削除。`src/x.c` のように `/` でフォルダ。フォルダごとの改名・削除も可）。編集は 0.5 秒後に **IndexedDB** へ自動保存され、次回起動時に最後のプロジェクトを復元します。上部のセレクトで複数プロジェクトを切替、「新規」「サンプル」「名前変更」「削除」。
+- **zip**: 「zip書き出し」でプロジェクト全体を zip に、「zip読み込み」で zip から新しいプロジェクトを作成（1 つのトップフォルダに包まれた zip は中身を直下に展開）。zip は自前実装（deflate はブラウザ標準の CompressionStream）で、Python の zipfile と相互に読めることを単体テストで確認しています。
+- **同梱サンプル** `sprite-demo`（3 つの .c + 3 つの .h + PNG）: 十字キーで 16x16 のボールのスプライトが動き、A（キーボードの X）で青いパレットに切り替わります。初回起動で自動的に開き、そのまま「▶ ビルド＆実行」で動きます。
+- **ビルド**: プロジェクト内の全 `.c` を cc1 → as でコンパイルし、`.s` も含めて ld でリンク（`crt0.s` / `*.ld` がプロジェクトに無ければ `devkit/c-min/` のものを使用。インクルードパスはプロジェクト直下と、.h があるすべてのフォルダ）。ログはコンソールに出ます。エラー・警告は「問題」タブとエディタの波線に出て、クリックで該当ファイルの該当行へジャンプします。成功すると右のプレビューで即実行（プレビューをクリックするとキー操作できます）。
+- **アセット**: PNG をツリーにアップロード（⇪）して開くと、元画像 / 変換結果（タイル順に復元）/ タイル一覧 / パレットを表示。色深度（4bpp/8bpp）、並び（タイル / スプライト WxH / 背景マップ）、透明色を選び、「C配列として取り込む」で同じフォルダに `名前.c` / `名前.h` を生成します（`tools/png2gba.py` の JS 版で、出力は Python 版とバイト単位で一致することをテスト済み）。
+- **共有**:
+  - 「共有リンク」: プロジェクト全体を `studio.html#project=<base64url(deflate(JSON))>` にします。開くと「（共有）」付きの新しいプロジェクトとして複製されます。**上限はフラグメント 65,536 文字**（`web/js/studio/share.js` の `MAX_FRAGMENT`）。超える場合は zip を使ってください。サンプルは約 3,600 文字でした。
+  - 「プレイヤーで開く」: 最後にビルドした ROM を `index.html#rom=<base64url>` で別タブに開きます。「埋め込みコード」: `embed.html?autoplay=1#rom=…` の iframe タグを表示します。どちらも同じ 65,536 文字上限（ROM 約 48KB まで）。大きい ROM は「ROM保存」でダウンロードしてサーバに置き、`embed.html?rom=URL` を使ってください。
+  - URL のフラグメント（`#` 以降）はサーバに送られません。ただしブラウザ履歴や共有先には残ります。
+
 ## 開発の入口
 
 ### 1. 同梱サンプル ROM（ワンクリック実行）
@@ -136,6 +159,7 @@ python tools/png2gba.py hero.png -o source/hero --sprite 16x16
 npm.cmd test                   # 単体テスト（アセンブラ符号化、ROM再現性・ヘッダ、フロント純粋関数、png2gba[Python]）
 npm.cmd run install:browser    # 初回のみ: テスト用 Chromium を node_modules 内に取得
 npm.cmd run test:browser       # ヘッドレス総合テスト → docs/evidence/ にスクショと report.json
+npm.cmd run test:studio        # スタジオのヘッドレス総合テスト → docs/evidence/1x-studio-*.png と studio-report.json（要 fetch:toolchain）
 ```
 
 ## ファイル構成
@@ -146,7 +170,12 @@ web/                    静的公開ディレクトリ（そのままホステ�
   embed.html            埋め込み用プレイヤー / webgba-embed.js: script埋め込みローダ
   embed-sample.html     埋め込みサンプル
   build.html            ブラウザ内ビルド（試作）
+  studio.html           スタジオ（css/studio.css）
   licenses.html         ライセンス表示
+  js/studio/            スタジオ: main.js(画面), editor.js(Monaco), project.js, store.js(IndexedDB), zip.js,
+                        share.js(URL共有), diagnostics.js(gccログ解析), png2gba.js, assets.js, ui.js
+  studio/samples/       スタジオ同梱サンプル（sprite-demo）
+  vendor/monaco/        Monaco Editor（MIT、min/vs の一部）
   js/player.js          mGBAラッパ（ROM読込・セーブ・ステート・音量・統計）
   js/input.js           キーボード/タッチ入力    js/screen.js  整数倍スケール/フルスクリーン
   js/app.js, embed-app.js, build-app.js        各ページのUI
@@ -155,9 +184,11 @@ web/                    静的公開ディレクトリ（そのままホステ�
   roms/webgba-demo.gba  自作サンプルROM
   vendor/mgba/          mGBA Wasm（無改変）+ MPL-2.0本文 + SHA256SUMS
   vendor/toolchain/     （git管理外）fetch:toolchain で生成
-tools/                  gbasm.js（ミニARMアセンブラ）, samples/demo.js, build-roms.js, png2gba.py
+tools/                  gbasm.js（ミニARMアセンブラ）, samples/demo.js, build-roms.js, png2gba.py,
+                        build-studio-sample.js, lib/png-encode.js
 templates/              devkitPro+libtonc / Butano の雛形と日本語README
-scripts/                serve.js, vendor-mgba.js, fetch-toolchain.js, install-browser.js, headless-test.js
+scripts/                serve.js, vendor-mgba.js, vendor-monaco.js, fetch-toolchain.js, install-browser.js,
+                        headless-test.js, studio-test.js
 tests/                  node --test の単体テスト
 docs/evidence/          ヘッドレステストのスクリーンショットと report.json
 ```
@@ -171,7 +202,8 @@ docs/evidence/          ヘッドレステストのスクリーンショット�
   - ライセンス本文: `web/vendor/mgba/LICENSE-MPL-2.0.txt`。Web 上では `licenses.html` に表示し、プレイヤー下部と埋め込みプレイヤーのバーからリンクしています。
   - コアのバイナリには libpng と 7-Zip/LZMA SDK 由来と見られる文字列があり、グルーは Emscripten と SDL2 を使っています。完全な同梱物一覧はコアのソースのビルド設定を参照してください（WebGBA 側では一覧を検証していません）。
 - **ブラウザ内ビルドのツールチェーン**（任意）: GCC / binutils は GPL-3.0-or-later、libgcc は GCC Runtime Library Exception 付き。リポジトリには含めません。`web/vendor/toolchain/` を公開サーバに置く場合は、GPL に従ってソースの入手方法（<https://github.com/monteslu/romdev> のビルドスクリプトと GCC/binutils の配布元。`vendor/toolchain/SOURCE.txt` に記載）を併記してください。ビルドした ROM には GPL は及びません。
-- **WebGBA 本体**（フロントエンド、ツール、テンプレート、サンプル ROM）: MIT（[LICENSE](LICENSE)）。
+- **Monaco Editor**（スタジオのエディタ）: MIT。© Microsoft Corporation。`web/vendor/monaco/vs/` は npm `monaco-editor@0.58.0` の `min/vs` から TypeScript/CSS/HTML/JSON の言語ワーカーと多言語リソースを除いて無改変でコピー（`npm run vendor`。一覧と SHA-256 は `web/vendor/monaco/SOURCE.txt`、本文は `LICENSE`、第三者表示は `ThirdPartyNotices.txt`）。
+- **WebGBA 本体**（フロントエンド、ツール、テンプレート、サンプル ROM、スタジオのサンプル）: MIT（[LICENSE](LICENSE)）。
 
 ## 既知の制限
 
@@ -188,12 +220,21 @@ docs/evidence/          ヘッドレステストのスクリーンショット�
 - devkitPro / Butano テンプレートはビルド未検証。
 - サンプル ROM はロゴ領域が空のため実機では起動しません。
 
+### スタジオ（v0.2）の制限
+- 動作確認はヘッドレス Chromium のみ（Firefox / Safari / 実ブラウザの GUI、日本語 IME での入力は未確認）。
+- ビルドはブラウザ内ビルドと同じ libc なしの最小構成。`.S`（プリプロセス付きアセンブリ）と C++ は未対応（警告を出して無視）。libtonc 等のライブラリは使えません。
+- Monaco は C/C++ などのシンタックスハイライトのみで、補完・定義ジャンプ等の言語機能はありません（Monaco の単語ベース補完のみ）。JSON/CSS/HTML/TS は軽量化のため言語ワーカーを外しており、プレーンテキストとして開きます。
+- PNG の読み込みは `createImageBitmap`（色空間変換・乗算済みアルファなし）経由です。半透明画素はブラウザの実装によって値がずれる可能性があります（不透明・完全透明の画像のみテスト）。
+- 共有リンク・`#rom=` はフラグメント 65,536 文字まで。プロジェクトは IndexedDB（このブラウザ・このオリジンのみ）に保存されるので、バックアップは zip で取ってください。
+- 同じプロジェクトを複数タブで同時に編集すると、後に保存したタブの内容で上書きされます。
+- ビルド中のキャンセル、ビルド時間の上限設定はありません。
+
 ## 次の段階
 
 1. 実ブラウザ（Chrome / Firefox / Safari、モバイル）での動作と fps 計測、タッチ操作の実機確認。
 2. ゲームパッド（Gamepad API）対応とキー割り当て UI。
 3. セーブ/ステートの保存先を IndexedDB に移し、複数スロット・容量の余裕を確保。
 4. コア 2.x（スレッド版）をオプションで選べるようにし、COOP/COEP 付き配信（または coi-serviceworker）の手順を用意。
-5. ブラウザ内ビルドの拡張: 複数ファイル、libtonc（パッケージ同梱のアーカイブ）リンク、png2gba の Wasm/JS 版でアセットもブラウザ内変換、ビルド結果の共有 URL。
+5. スタジオの拡張: libtonc（パッケージ同梱のアーカイブ）と newlib のリンク、`.S`/C++ 対応、音声アセット変換、変更ファイルだけ再コンパイルする差分ビルド、Monaco に gcc 由来の補完（clangd の Wasm 等）、プロジェクトの GitHub Gist 連携など URL 上限を超える共有手段。
 6. devkitPro / Butano テンプレートを CI（devkitPro の Docker イメージ）でビルド検証し、その ROM を WebGBA でヘッドレス実行するテストを追加。
 7. 公開用ビルド手順（GitHub Pages へのデプロイ例）と、埋め込み API のバージョニング。

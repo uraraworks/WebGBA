@@ -15,7 +15,7 @@
 <body>
   <header class="topbar">
     <h1>WebGBA <small>ライセンス表示</small></h1>
-    <nav><a href="index.html">プレイヤー</a><a href="build.html">ブラウザ内ビルド</a><a href="embed-sample.html">埋め込みサンプル</a></nav>
+    <nav><a href="index.html">プレイヤー</a><a href="studio.html">スタジオ</a><a href="build.html">ブラウザ内ビルド</a><a href="embed-sample.html">埋め込みサンプル</a></nav>
   </header>
   <main>
     <section>
@@ -43,8 +43,18 @@
     </section>
 
     <section>
+      <h2>スタジオのエディタ: Monaco Editor（MIT）</h2>
+      <p><a href="studio.html">スタジオ</a>のエディタには <a href="https://github.com/microsoft/monaco-editor">Monaco Editor</a>（© Microsoft Corporation）を使用しています。<strong>MIT License</strong> です。</p>
+      <table>
+        <tr><th>同梱ファイル</th><td><code>vendor/monaco/vs/</code>（npm <code>monaco-editor@0.58.0</code> の <code>min/vs</code> を無改変でコピー。サイズ削減のため TypeScript/CSS/HTML/JSON の言語ワーカーと多言語リソースは除外。一覧と SHA-256: <a href="vendor/monaco/SOURCE.txt">SOURCE.txt</a>）</td></tr>
+        <tr><th>ライセンス本文</th><td><a href="vendor/monaco/LICENSE">LICENSE</a>、同梱物の第三者表示: <a href="vendor/monaco/ThirdPartyNotices.txt">ThirdPartyNotices.txt</a></td></tr>
+      </table>
+      <p>スタジオの zip 入出力、URL 共有、PNG→タイル変換（png2gba の JS 版）は外部ライブラリを使わず本プロジェクトで実装しています（圧縮はブラウザ標準の CompressionStream）。</p>
+    </section>
+
+    <section>
       <h2>WebGBA 本体・サンプル</h2>
-      <p>フロントエンド（<code>js/</code>, <code>css/</code>, HTML）、ミニアセンブラ、サンプルROM <code>roms/webgba-demo.gba</code>、<code>devkit/c-min/</code>、PNG変換スクリプトは本プロジェクトで作成したもので、MIT ライセンスです。
+      <p>フロントエンド（<code>js/</code>, <code>css/</code>, HTML）、ミニアセンブラ、サンプルROM <code>roms/webgba-demo.gba</code>、<code>devkit/c-min/</code>、スタジオのサンプル <code>studio/samples/sprite-demo/</code>（画像含む）、PNG変換スクリプトは本プロジェクトで作成したもので、MIT ライセンスです。
         商用ROM・BIOS は同梱していません（mGBA 内蔵の HLE BIOS で動作します）。</p>
     </section>
   </main>

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22T13:37:12.563Z",
+  "date": "2026-12-22T13:38:52.406Z",
   "env": {
     "browser": "chromium 161.0.8219.4",
     "headless": true,
@@ -10,7 +10,7 @@
     {
       "name": "スタジオ: 初回起動でサンプルが開き、Monaco・ツリー・タブ・IndexedDB保存が揃う",
       "ok": true,
-      "detail": "ready 391ms, 8ファイル, ツリー11行, Monacoトークンspan 256"
+      "detail": "ready 418ms, 8ファイル, ツリー11行, Monacoトークンspan 256"
     },
     {
       "name": "スタジオ: Monacoでキー入力→タブに未保存マーク→自動保存で消える",
@@ -18,9 +18,14 @@
       "detail": "入力直後: タブ●・\"● 未保存の変更\" → 500ms後に保存済み"
     },
     {
+      "name": "スタジオ: Ctrl+F の検索ウィジェットで一致件数が出る",
+      "ok": true,
+      "detail": "\"sprite_\" → 3 of 3"
+    },
+    {
       "name": "スタジオ: ビルド＆実行→プレビューの画素（背景=編集後の赤、ボール本体色）",
       "ok": true,
-      "detail": "1076B, 1114ms (cc1 975ms, as 40ms, ld 46ms), 背景255,0,0 ボール255,206,33"
+      "detail": "1076B, 1138ms (cc1 1000ms, as 48ms, ld 50ms), 背景255,0,0 ボール255,206,33"
     },
     {
       "name": "スタジオ: プレビューでキー操作（→で移動、X=Aでパレット切替）",
@@ -30,7 +35,7 @@
     {
       "name": "計測: スタジオのプレビューで5秒間のfps（Monaco表示中）",
       "ok": true,
-      "detail": "平均 60.12fps"
+      "detail": "平均 60.17fps"
     },
     {
       "name": "スタジオ: コンパイルエラー→問題パネル→クリックで該当行へジャンプ→修正して再ビルド",
@@ -40,7 +45,7 @@
     {
       "name": "スタジオ: リロード後に IndexedDB から編集内容が復元される",
       "ok": true,
-      "detail": "id=pmxyqzsgeyqruk, 8ファイル一致, status=\"✓ IndexedDB から復元\""
+      "detail": "id=pmxyr1xaothu2r, 8ファイル一致, status=\"✓ IndexedDB から復元\""
     },
     {
       "name": "スタジオ: zip書き出し→zip読み込み（新プロジェクト）で全ファイル一致し、そのままビルドできる",
@@ -88,13 +93,13 @@
       {
         "test": "スタジオ: ビルド＆実行→プレビューの画素（背景=編集後の赤、ボール本体色）",
         "ok": true,
-        "wall": 1114,
+        "wall": 1138,
         "timings": {
-          "cc1": 975,
-          "as": 40,
-          "ld": 46,
-          "objcopy": 17,
-          "total": 1081
+          "cc1": 1000,
+          "as": 48,
+          "ld": 50,
+          "objcopy": 20,
+          "total": 1123
         },
         "size": 1076,
         "problems": 0
@@ -102,11 +107,11 @@
       {
         "test": "スタジオ: コンパイルエラー→問題パネル→クリックで該当行へジャンプ→修正して再ビルド",
         "ok": false,
-        "wall": 203,
+        "wall": 225,
         "timings": {
-          "cc1": 196,
-          "as": 7,
-          "total": 203
+          "cc1": 213,
+          "as": 12,
+          "total": 225
         },
         "size": 0,
         "problems": 2
@@ -114,13 +119,13 @@
       {
         "test": "スタジオ: コンパイルエラー→問題パネル→クリックで該当行へジャンプ→修正して再ビルド",
         "ok": true,
-        "wall": 352,
+        "wall": 382,
         "timings": {
-          "cc1": 326,
-          "as": 8,
-          "ld": 6,
-          "objcopy": 12,
-          "total": 351
+          "cc1": 344,
+          "as": 16,
+          "ld": 15,
+          "objcopy": 1,
+          "total": 378
         },
         "size": 1076,
         "problems": 0
@@ -128,13 +133,13 @@
       {
         "test": "スタジオ: zip書き出し→zip読み込み（新プロジェクト）で全ファイル一致し、そのままビルドできる",
         "ok": true,
-        "wall": 1059,
+        "wall": 1087,
         "timings": {
-          "cc1": 939,
-          "as": 35,
-          "ld": 46,
-          "objcopy": 24,
-          "total": 1048
+          "cc1": 970,
+          "as": 40,
+          "ld": 42,
+          "objcopy": 18,
+          "total": 1074
         },
         "size": 1076,
         "problems": 0
@@ -142,13 +147,13 @@
       {
         "test": "スタジオ: PNGアップロード→変換プレビュー→C配列取り込み→再ビルドで画面に反映",
         "ok": true,
-        "wall": 388,
+        "wall": 381,
         "timings": {
-          "cc1": 353,
-          "as": 10,
+          "cc1": 363,
+          "as": 13,
           "ld": 4,
-          "objcopy": 20,
-          "total": 388
+          "objcopy": 2,
+          "total": 380
         },
         "size": 1076,
         "problems": 0
@@ -156,13 +161,13 @@
       {
         "test": "スタジオ: 新規ファイル作成→ビルド対象に入る→改名→削除",
         "ok": true,
-        "wall": 289,
+        "wall": 304,
         "timings": {
-          "cc1": 279,
-          "as": 5,
+          "cc1": 289,
+          "as": 12,
           "ld": 2,
           "objcopy": 1,
-          "total": 289
+          "total": 303
         },
         "size": 1084,
         "problems": 0
@@ -170,20 +175,20 @@
       {
         "test": "スタジオ: 新規ファイル作成→ビルド対象に入る→改名→削除",
         "ok": true,
-        "wall": 246,
+        "wall": 285,
         "timings": {
-          "cc1": 237,
+          "cc1": 251,
           "as": 4,
-          "ld": 3,
-          "objcopy": 1,
-          "total": 245
+          "ld": 6,
+          "objcopy": 23,
+          "total": 284
         },
         "size": 1076,
         "problems": 0
       }
     ],
-    "studioReadyMs": 391,
-    "previewFps": 60.12,
+    "studioReadyMs": 418,
+    "previewFps": 60.17,
     "shareFragmentChars": 3607
   },
   "console": {
