@@ -1,9 +1,11 @@
 // 埋め込み用プレイヤー (embed.html)
-// クエリ: rom=URL(必須) autoplay=1 controls=0 touch=auto|1|0 debug=1 volume=0-100 muted=1
+// クエリ: rom=URL(必須) autoplay=1 controls=0 debug=1 volume=0-100 muted=1
+//   バーチャルパッド: vpad=auto|on|off（旧 touch=auto|1|0 も可） vpadSide=left|right vpadPlace=overlay|below vpadSize=60-160 vpadOpacity=15-100
 // postMessage API: 親から {webgba:'cmd', id, cmd, args:[]} → {webgba:'reply', id, ok, result|error}
 //   イベント通知: {webgba:'event', type:'ready'|'romloaded'|'error'|'pausechange', detail}
 import { WebGBAPlayer } from './player.js';
-import { attachInput, attachTouch, touchControlsHTML } from './input.js';
+import { attachInput, attachGamepad } from './input.js';
+import { createVirtualPad, renderVpadSettings, vpadOverridesFromQuery } from './vpad.js';
 import { attachScaler, toggleFullscreen } from './screen.js';
 import { attachDebug } from './debug.js';
 import { decodeRomFragment } from './studio/share.js';
@@ -28,11 +30,18 @@ debug.set(flag('debug', false));
 
 // 入力（iframe内にフォーカスがある時だけキーを受ける）
 const input = attachInput(document, player);
-const touchMode = q.get('touch') || 'auto';
-const showTouch = touchMode === 'auto' ? matchMedia('(pointer: coarse)').matches : flag('touch', false);
-$('touch').innerHTML = touchControlsHTML();
-$('touch').hidden = !showTouch;
-attachTouch($('touch'), player, input.state);
+const gamepad = attachGamepad(player, input.state);
+// バーチャルパッド: クエリ（vpad / touch / vpadSide / vpadPlace / vpadSize / vpadOpacity）が保存値より優先。
+// 🎮 の設定でユーザーが変えた項目は保存され、その項目のクエリ指定はこのページ表示中は解除される
+const vpad = createVirtualPad({
+  overlayHost: $('screenBox'), belowHost: $('vpadBelow'), state: input.state, player, overrides: vpadOverridesFromQuery(q),
+});
+renderVpadSettings($('vpadPanel'), vpad);
+$('btnPad').addEventListener('click', () => {
+  $('vpadPanel').hidden = !$('vpadPanel').hidden;
+  $('btnPad').setAttribute('aria-expanded', String(!$('vpadPanel').hidden));
+});
+Object.assign(window.webgba, { input, vpad, gamepad });
 
 // 音量
 const vol = q.has('volume') ? Number(q.get('volume')) : 80;
@@ -114,6 +123,11 @@ const commands = {
   press: (b) => player.press(b),
   release: (b) => player.release(b),
   getStatus: () => ({ ...player.stats(), version: player.version, romKey: player.romKey }),
+  setVirtualPad: (settings) => {
+    vpad.set(settings || {});
+    return vpad.settings;
+  },
+  getVirtualPad: () => ({ settings: vpad.settings, visible: vpad.visible(), pressed: vpad.pressed() }),
 };
 addEventListener('message', async (e) => {
   const m = e.data;

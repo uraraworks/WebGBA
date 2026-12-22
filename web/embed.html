@@ -21,19 +21,13 @@
     .bar a { color: #8aa8ff; font-size: 11px; }
     .debug { position: absolute; left: 4px; top: 4px; font: 11px ui-monospace, Consolas, monospace; background: #000b; color: #7CFC00; padding: 1px 4px; pointer-events: none; }
     .debug[hidden] { display: none; }
-    .touch { touch-action: none; user-select: none; padding: .3rem; display: flex; flex-direction: column; gap: .3rem; }
-    .touch[hidden] { display: none; }
-    .touch button { color: #ddd; background: #2a2f3b; border: 1px solid #3a3f4b; font: inherit; touch-action: none; }
-    .touch .pressed { background: #5b8cff; }
-    .tc-shoulder, .tc-sys { display: flex; justify-content: space-between; } .tc-sys { justify-content: center; gap: 1rem; }
-    .tc-shoulder button { width: 28%; height: 1.8rem; border-radius: 8px; } .tc-sys button { border-radius: 1rem; font-size: 10px; padding: .2rem .8rem; }
-    .tc-main { display: flex; justify-content: space-between; align-items: center; }
-    .tc-dpad { position: relative; width: 108px; height: 108px; }
-    .tc-dpad span { position: absolute; background: #2a2f3b; border: 1px solid #3a3f4b; pointer-events: none; }
-    .tc-dpad .u, .tc-dpad .d { left: 36px; width: 36px; height: 38px; } .tc-dpad .u { top: 0; } .tc-dpad .d { bottom: 0; }
-    .tc-dpad .l, .tc-dpad .r { top: 36px; width: 38px; height: 36px; } .tc-dpad .l { left: 0; } .tc-dpad .r { right: 0; }
-    .tc-ab { display: flex; gap: .6rem; } .tc-ab button { width: 52px; height: 52px; border-radius: 50%; font-weight: bold; } .tc-ab .b { margin-top: 1.2rem; }
+    .vpad-below-slot { flex: none; }
+    .vpad-below-slot[hidden] { display: none; }
+    .vpad-panel { position: absolute; right: .4rem; bottom: 2.2rem; z-index: 10; background: #15171cf2; border: 1px solid #3a3f4b; border-radius: 6px; padding: .5rem .6rem; max-width: calc(100% - 1rem); box-sizing: border-box; }
+    .vpad-panel[hidden] { display: none; }
+    .vpad-panel select { font: inherit; background: #2a2f3b; color: #ddd; border: 1px solid #3a3f4b; }
   </style>
+  <link rel="stylesheet" href="css/vpad.css">
 </head>
 <body>
   <div class="wrap" id="wrap">
@@ -42,12 +36,14 @@
       <button type="button" class="cover" id="cover" hidden><span class="play">▶</span><span id="coverText">クリックで開始</span></button>
       <div class="debug" id="debug" hidden></div>
     </div>
-    <div class="touch" id="touch" hidden></div>
+    <div class="vpad-below-slot" id="vpadBelow" hidden></div>
+    <div class="vpad-panel" id="vpadPanel" hidden></div>
     <div class="bar" id="bar">
       <button type="button" id="btnPause" title="一時停止/再開">⏸</button>
       <button type="button" id="btnMute" title="ミュート">🔊</button>
       <input type="range" id="volume" min="0" max="100" value="80" title="音量">
       <button type="button" id="btnFull" title="フルスクリーン">⛶</button>
+      <button type="button" id="btnPad" title="バーチャルパッドの設定" aria-expanded="false">🎮</button>
       <span class="sp"></span>
       <a href="licenses.html" target="_blank" rel="noopener" title="mGBA (MPL-2.0)">WebGBA / mGBA</a>
     </div>

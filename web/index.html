@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>WebGBA v0.1</title>
+  <title>WebGBA v0.3</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/vpad.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>WebGBA <small>v0.1</small></h1>
+    <h1>WebGBA <small>v0.3</small></h1>
     <nav>
       <a href="studio.html">スタジオ（作る）</a>
       <a href="build.html">ブラウザ内ビルド</a>
@@ -24,7 +25,7 @@
         <div class="screen-msg" id="screenMsg">ROMファイル(.gba)をここにドロップ<br>または「ROMを開く」／「サンプルを実行」</div>
         <div class="debug" id="debug" hidden></div>
       </div>
-      <div class="touch" id="touch" hidden></div>
+      <div class="vpad-below-slot" id="vpadBelow" hidden></div>
     </section>
 
     <section class="panel">
@@ -54,9 +55,10 @@
         </select>
         <button type="button" class="btn" id="btnFull">フルスクリーン</button>
       </div>
+      <div class="row" id="vpadSettings" aria-label="バーチャルパッドの設定"></div>
       <div class="row">
-        <label><input type="checkbox" id="chkTouch"> タッチボタン</label>
         <label><input type="checkbox" id="chkDebug"> デバッグ表示(FPS)</label>
+        <span class="label" id="padStatus"></span>
       </div>
       <p class="status" id="status" role="status">コアを読み込み中…</p>
 
@@ -67,6 +69,8 @@
           <tr><th>L / R</th><td>A / S</td><th>START</th><td>Enter</td></tr>
           <tr><th>SELECT</th><td>Shift / Backspace</td><th></th><td></td></tr>
         </table>
+        <p>ゲームパッド（標準配置）: 右ボタン=A / 下ボタン=B / LB・RB=L・R / Back=SELECT / Start=START / 十字キー・左スティック。
+          画面上のバーチャルパッドはタッチ端末で自動表示されます（上の設定で常時表示・非表示・十字キーの左右・配置・サイズ・不透明度を変更でき、ブラウザに保存されます）。</p>
         <p>セーブデータ（SRAM等）はこのブラウザの localStorage に自動保存されます。URL に <code>?rom=ROMのURL</code> を付けると起動時に読み込みます。</p>
       </details>
     </section>

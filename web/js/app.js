@@ -1,6 +1,7 @@
 // メインページのUI
 import { WebGBAPlayer } from './player.js';
-import { attachInput, attachTouch, touchControlsHTML } from './input.js';
+import { attachInput, attachGamepad } from './input.js';
+import { createVirtualPad, renderVpadSettings } from './vpad.js';
 import { attachScaler, toggleFullscreen } from './screen.js';
 import { attachDebug } from './debug.js';
 import { decodeRomFragment } from './studio/share.js';
@@ -15,7 +16,7 @@ const status = (msg, isError = false) => {
   $('status').classList.toggle('error', isError);
 };
 
-const prefs = Object.assign({ volume: 80, muted: false, scale: 'auto', touch: matchMedia('(pointer: coarse)').matches, debug: false },
+const prefs = Object.assign({ volume: 80, muted: false, scale: 'auto', debug: false },
   JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
 const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 
@@ -44,16 +45,14 @@ $('chkDebug').addEventListener('change', () => {
 
 // ---- 入力 ----
 const input = attachInput(window, player);
-$('touch').innerHTML = touchControlsHTML();
-attachTouch($('touch'), player, input.state);
-$('chkTouch').checked = prefs.touch;
-$('touch').hidden = !prefs.touch;
-$('chkTouch').addEventListener('change', () => {
-  prefs.touch = $('chkTouch').checked;
-  savePrefs();
-  $('touch').hidden = !prefs.touch;
-  scaler.apply();
-});
+const gamepad = attachGamepad(player, input.state);
+// バーチャルパッド: 「画面に重ねる」はステージ全体に重ね、「画面の下」は画面の直下に置く
+const vpad = createVirtualPad({ overlayHost: $('stage'), belowHost: $('vpadBelow'), state: input.state, player });
+renderVpadSettings($('vpadSettings'), vpad);
+vpad.onChange(() => scaler.apply());
+addEventListener('gamepadconnected', (e) => ($('padStatus').textContent = `ゲームパッド接続: ${e.gamepad?.id ?? ''}`.slice(0, 60)));
+addEventListener('gamepaddisconnected', () => ($('padStatus').textContent = ''));
+Object.assign(window.webgba, { input, vpad, gamepad });
 document.addEventListener('pointerdown', () => player.resumeAudio(), { capture: true });
 
 // ---- 音量 ----

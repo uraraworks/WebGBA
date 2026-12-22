@@ -1,5 +1,5 @@
 /*!
- * WebGBA 埋め込みローダ v0.1（MIT）
+ * WebGBA 埋め込みローダ v0.3（MIT）
  * 使い方:
  *   <script src="https://YOUR-HOST/webgba-embed.js"></script>
  *   <div data-webgba-rom="roms/game.gba" data-webgba-scale="2"></div>     ← 自動で埋め込み
@@ -63,7 +63,12 @@
     q.set('rom', new URL(opts.rom, location.href).href); // ホストページ基準で絶対URL化
     if (opts.autoplay) q.set('autoplay', '1');
     if (!controls) q.set('controls', '0');
-    if (opts.touch !== undefined) q.set('touch', String(opts.touch));
+    if (opts.touch !== undefined) q.set('touch', String(opts.touch)); // 旧名（v0.1）
+    if (opts.vpad !== undefined) q.set('vpad', String(opts.vpad)); // 'auto' | 'on' | 'off'
+    if (opts.vpadSide) q.set('vpadSide', String(opts.vpadSide)); // 'left' | 'right'
+    if (opts.vpadPlace) q.set('vpadPlace', String(opts.vpadPlace)); // 'overlay' | 'below'
+    if (opts.vpadSize) q.set('vpadSize', String(opts.vpadSize)); // 60-160 (%)
+    if (opts.vpadOpacity) q.set('vpadOpacity', String(opts.vpadOpacity)); // 15-100 (%)
     if (opts.debug) q.set('debug', '1');
     if (opts.volume !== undefined) q.set('volume', String(opts.volume));
     if (opts.muted) q.set('muted', '1');
@@ -88,11 +93,16 @@
         scale: n.getAttribute('data-webgba-scale') || 2,
         autoplay: n.getAttribute('data-webgba-autoplay') === '1',
         controls: n.getAttribute('data-webgba-controls') !== '0',
+        vpad: n.getAttribute('data-webgba-vpad') || undefined,
+        vpadSide: n.getAttribute('data-webgba-vpad-side'),
+        vpadPlace: n.getAttribute('data-webgba-vpad-place'),
+        vpadSize: n.getAttribute('data-webgba-vpad-size'),
+        vpadOpacity: n.getAttribute('data-webgba-vpad-opacity'),
       });
     });
   }
 
-  window.WebGBA = { embed: embed, mount: autoMount, base: BASE, version: '0.1.0' };
+  window.WebGBA = { embed: embed, mount: autoMount, base: BASE, version: '0.3.0' };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autoMount);
   else autoMount();
 })();
