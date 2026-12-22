@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebGBA 埋め込みサンプル</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 980px; margin: 0 auto; padding: 1rem; background: #f5f6f8; color: #222; line-height: 1.6; }
+    section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    pre { background: #1e2129; color: #e6e8ee; padding: .75rem; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+    button { margin-right: .3rem; }
+    #apiLog { font-family: ui-monospace, Consolas, monospace; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>WebGBA 埋め込みサンプル</h1>
+  <p>このページは「他のサイトにWebGBAを組み込む」例です。同梱サンプルROM <code>roms/webgba-demo.gba</code> を使っています。<a href="index.html">メインページへ戻る</a></p>
+
+  <section>
+    <h2>1. iframe で埋め込む</h2>
+    <pre>&lt;iframe src="https://YOUR-HOST/embed.html?rom=roms/webgba-demo.gba"
+        width="480" height="350" allow="autoplay; fullscreen; gamepad" allowfullscreen style="border:0"&gt;&lt;/iframe&gt;</pre>
+    <iframe id="frame1" src="embed.html?rom=roms/webgba-demo.gba" width="480" height="350" allow="autoplay; fullscreen; gamepad" allowfullscreen style="border:0" title="WebGBA (iframe)"></iframe>
+    <p>クエリ: <code>rom</code>（ROMのURL。別オリジンならCORS許可が必要） / <code>autoplay=1</code> / <code>controls=0</code> / <code>touch=auto|1|0</code> / <code>debug=1</code> / <code>volume=0-100</code> / <code>muted=1</code></p>
+  </section>
+
+  <section>
+    <h2>2. script タグ + data属性 で埋め込む</h2>
+    <pre>&lt;script src="https://YOUR-HOST/webgba-embed.js"&gt;&lt;/script&gt;
+&lt;div data-webgba-rom="roms/webgba-demo.gba" data-webgba-scale="2" data-webgba-autoplay="1"&gt;&lt;/div&gt;</pre>
+    <div id="auto1" data-webgba-rom="roms/webgba-demo.gba" data-webgba-scale="2" data-webgba-autoplay="1"></div>
+  </section>
+
+  <section>
+    <h2>3. JavaScript API で操作する</h2>
+    <pre>const p = WebGBA.embed('#apiTarget', { rom: 'roms/webgba-demo.gba', scale: 2, autoplay: true, debug: true });
+p.on('romloaded', (d) =&gt; console.log('loaded', d));
+await p.call('pause');            // resume / reset / setVolume(0.5) / setMuted(true)
+await p.call('saveState');        // loadState
+const s = await p.call('getStatus'); // { fps, frames, frameMsAvg, ... }</pre>
+    <div id="apiTarget"></div>
+    <p>
+      <button type="button" data-cmd="pause">pause</button>
+      <button type="button" data-cmd="resume">resume</button>
+      <button type="button" data-cmd="reset">reset</button>
+      <button type="button" data-cmd="saveState">saveState</button>
+      <button type="button" data-cmd="loadState">loadState</button>
+      <button type="button" data-cmd="getStatus">getStatus</button>
+    </p>
+    <div id="apiLog"></div>
+  </section>
+
+  <script src="webgba-embed.js"></script>
+  <script>
+    const log = (s) => { document.getElementById('apiLog').textContent = s + '\n' + document.getElementById('apiLog').textContent; };
+    const api = WebGBA.embed('#apiTarget', { rom: 'roms/webgba-demo.gba', scale: 2, autoplay: true, debug: true });
+    window.sampleApi = api;
+    api.on('*', (type, d) => log(`event ${type} ${JSON.stringify(d)}`));
+    document.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', async () => {
+      try { log(`${b.dataset.cmd} → ${JSON.stringify(await api.call(b.dataset.cmd))}`); }
+      catch (e) { log(`${b.dataset.cmd} ✗ ${e.message}`); }
+    }));
+  </script>
+</body>
+</html>

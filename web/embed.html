@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebGBA Player</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px system-ui, sans-serif; overflow: hidden; }
+    .wrap { display: flex; flex-direction: column; height: 100%; }
+    .screen-box { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; width: 240px; height: 160px; }
+    .cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .4rem; background: #000c; border: 0; color: #fff; font: inherit; cursor: pointer; }
+    .cover[hidden] { display: none; }
+    .cover .play { font-size: 2.2rem; line-height: 1; }
+    .cover.error { cursor: default; color: #ff8080; padding: 1rem; text-align: center; }
+    .bar { display: flex; align-items: center; gap: .3rem; padding: .2rem .4rem; background: #15171c; }
+    .bar[hidden] { display: none; }
+    .bar button { background: #2a2f3b; color: #ddd; border: 1px solid #3a3f4b; border-radius: 4px; font: inherit; padding: .1rem .5rem; cursor: pointer; }
+    .bar input[type=range] { width: 70px; }
+    .bar .sp { flex: 1; }
+    .bar a { color: #8aa8ff; font-size: 11px; }
+    .debug { position: absolute; left: 4px; top: 4px; font: 11px ui-monospace, Consolas, monospace; background: #000b; color: #7CFC00; padding: 1px 4px; pointer-events: none; }
+    .debug[hidden] { display: none; }
+    .touch { touch-action: none; user-select: none; padding: .3rem; display: flex; flex-direction: column; gap: .3rem; }
+    .touch[hidden] { display: none; }
+    .touch button { color: #ddd; background: #2a2f3b; border: 1px solid #3a3f4b; font: inherit; touch-action: none; }
+    .touch .pressed { background: #5b8cff; }
+    .tc-shoulder, .tc-sys { display: flex; justify-content: space-between; } .tc-sys { justify-content: center; gap: 1rem; }
+    .tc-shoulder button { width: 28%; height: 1.8rem; border-radius: 8px; } .tc-sys button { border-radius: 1rem; font-size: 10px; padding: .2rem .8rem; }
+    .tc-main { display: flex; justify-content: space-between; align-items: center; }
+    .tc-dpad { position: relative; width: 108px; height: 108px; }
+    .tc-dpad span { position: absolute; background: #2a2f3b; border: 1px solid #3a3f4b; pointer-events: none; }
+    .tc-dpad .u, .tc-dpad .d { left: 36px; width: 36px; height: 38px; } .tc-dpad .u { top: 0; } .tc-dpad .d { bottom: 0; }
+    .tc-dpad .l, .tc-dpad .r { top: 36px; width: 38px; height: 36px; } .tc-dpad .l { left: 0; } .tc-dpad .r { right: 0; }
+    .tc-ab { display: flex; gap: .6rem; } .tc-ab button { width: 52px; height: 52px; border-radius: 50%; font-weight: bold; } .tc-ab .b { margin-top: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="screen-box" id="screenBox">
+      <canvas id="screen" width="240" height="160" tabindex="0" aria-label="GBA画面"></canvas>
+      <button type="button" class="cover" id="cover" hidden><span class="play">▶</span><span id="coverText">クリックで開始</span></button>
+      <div class="debug" id="debug" hidden></div>
+    </div>
+    <div class="touch" id="touch" hidden></div>
+    <div class="bar" id="bar">
+      <button type="button" id="btnPause" title="一時停止/再開">⏸</button>
+      <button type="button" id="btnMute" title="ミュート">🔊</button>
+      <input type="range" id="volume" min="0" max="100" value="80" title="音量">
+      <button type="button" id="btnFull" title="フルスクリーン">⛶</button>
+      <span class="sp"></span>
+      <a href="licenses.html" target="_blank" rel="noopener" title="mGBA (MPL-2.0)">WebGBA / mGBA</a>
+    </div>
+  </div>
+  <script type="module" src="js/embed-app.js"></script>
+</body>
+</html>

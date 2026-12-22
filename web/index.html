@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WebGBA v0.1</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>WebGBA <small>v0.1</small></h1>
+    <nav>
+      <a href="build.html">ブラウザ内ビルド</a>
+      <a href="embed-sample.html">埋め込みサンプル</a>
+      <a href="licenses.html">ライセンス</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+      <div class="screen-box" id="screenBox">
+        <canvas id="screen" width="240" height="160" tabindex="0" aria-label="GBA画面"></canvas>
+        <div class="screen-msg" id="screenMsg">ROMファイル(.gba)をここにドロップ<br>または「ROMを開く」／「サンプルを実行」</div>
+        <div class="debug" id="debug" hidden></div>
+      </div>
+      <div class="touch" id="touch" hidden></div>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <label class="btn primary">ROMを開く<input type="file" id="romFile" accept=".gba,.gb,.gbc" hidden></label>
+        <button type="button" class="btn" id="btnSample">サンプルを実行</button>
+        <button type="button" class="btn" id="btnPause" disabled>一時停止</button>
+        <button type="button" class="btn" id="btnReset" disabled>リセット</button>
+      </div>
+      <div class="row">
+        <span class="label">ステート</span>
+        <button type="button" class="btn" id="btnStateSave" disabled>保存</button>
+        <button type="button" class="btn" id="btnStateLoad" disabled>読込</button>
+        <span class="label">セーブ</span>
+        <button type="button" class="btn" id="btnSaveExport" disabled>書き出し</button>
+        <label class="btn" id="lblSaveImport" aria-disabled="true">読み込み<input type="file" id="saveFile" accept=".sav,.srm,.bin" hidden disabled></label>
+      </div>
+      <div class="row">
+        <label class="label" for="volume">音量</label>
+        <input type="range" id="volume" min="0" max="100" value="80">
+        <button type="button" class="btn" id="btnMute" aria-pressed="false">ミュート</button>
+        <label class="label" for="scale">倍率</label>
+        <select id="scale">
+          <option value="auto" selected>自動(整数倍)</option>
+          <option value="1">1x</option><option value="2">2x</option><option value="3">3x</option>
+          <option value="4">4x</option><option value="5">5x</option><option value="6">6x</option>
+        </select>
+        <button type="button" class="btn" id="btnFull">フルスクリーン</button>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="chkTouch"> タッチボタン</label>
+        <label><input type="checkbox" id="chkDebug"> デバッグ表示(FPS)</label>
+      </div>
+      <p class="status" id="status" role="status">コアを読み込み中…</p>
+
+      <details class="help" open>
+        <summary>操作</summary>
+        <table>
+          <tr><th>十字キー</th><td>矢印キー</td><th>A / B</th><td>X / Z</td></tr>
+          <tr><th>L / R</th><td>A / S</td><th>START</th><td>Enter</td></tr>
+          <tr><th>SELECT</th><td>Shift / Backspace</td><th></th><td></td></tr>
+        </table>
+        <p>セーブデータ（SRAM等）はこのブラウザの localStorage に自動保存されます。URL に <code>?rom=ROMのURL</code> を付けると起動時に読み込みます。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    エミュレーションコア: <a href="https://mgba.io/" rel="noopener">mGBA</a>（MPL-2.0, Wasm版 <a href="https://github.com/thenick775/mgba/tree/feature/wasm" rel="noopener">thenick775/mgba</a>）。
+    <span id="coreVersion"></span> 詳細は <a href="licenses.html">ライセンス</a>。商用ROM・BIOSは同梱していません。
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

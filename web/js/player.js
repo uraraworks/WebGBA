@@ -84,6 +84,8 @@ export class WebGBAPlayer extends EventTarget {
   /** コールバックはloadGameで作られるコアに紐づくため、ゲーム起動のたびに登録し直す */
   _startGame(romPath) {
     if (!this.core.loadGame(romPath)) return false;
+    // コア(SDL)のキーボード処理を止め、入力は input.js から press/release で渡す
+    this.core.toggleInput(false);
     this.core.addCoreCallbacks({
       videoFrameEndedCallback: () => this._onFrame(),
       saveDataUpdatedCallback: () => this._scheduleSavePersist(),
