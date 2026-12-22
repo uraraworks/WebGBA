@@ -75,7 +75,6 @@
     iframe.style.maxWidth = '100%';
     iframe.title = opts.title || 'WebGBA';
     iframe.allow = 'autoplay; fullscreen; gamepad';
-    iframe.allowFullscreen = true;
     el.appendChild(iframe);
     return new Player(iframe);
   }

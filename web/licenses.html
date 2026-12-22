@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebGBA ライセンス表示</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    main { max-width: 900px; margin: 0 auto; padding: 1rem; }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .5rem 1rem; margin: 1rem 0; }
+    td, th { border-bottom: 1px solid var(--line); padding: .3rem .5rem; text-align: left; vertical-align: top; font-size: .9rem; }
+    table { border-collapse: collapse; width: 100%; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>WebGBA <small>ライセンス表示</small></h1>
+    <nav><a href="index.html">プレイヤー</a><a href="build.html">ブラウザ内ビルド</a><a href="embed-sample.html">埋め込みサンプル</a></nav>
+  </header>
+  <main>
+    <section>
+      <h2>エミュレーションコア: mGBA（MPL-2.0）</h2>
+      <p>WebGBA はエミュレーションに <a href="https://mgba.io/">mGBA</a>（© 2013– Jeffrey Pfau ほか）の WebAssembly 版を使用しています。
+        このコアは <strong>Mozilla Public License 2.0</strong> で配布されています。WebGBA はコアのファイルを改変せずに同梱しています。</p>
+      <table>
+        <tr><th>同梱ファイル</th><td><code>vendor/mgba/mgba.js</code>, <code>vendor/mgba/mgba.wasm</code>（SHA-256: <a href="vendor/mgba/SHA256SUMS.txt">SHA256SUMS.txt</a>）</td></tr>
+        <tr><th>入手元</th><td>npm パッケージ <a href="https://www.npmjs.com/package/@thenick775/mgba-wasm/v/1.1.1"><code>@thenick775/mgba-wasm@1.1.1</code></a>（作者: Nicholas VanCise, ライセンス: MPL-2.0）の <code>dist/</code></td></tr>
+        <tr><th>コアの版表示</th><td><code>mGBA 0.11-feature/wasm-8585-67036729f</code>（実行時に <code>Module.version</code> から取得した値）</td></tr>
+        <tr><th>ソースコード</th><td><a href="https://github.com/thenick775/mgba/tree/feature/wasm">github.com/thenick775/mgba（feature/wasm ブランチ）</a>。上記の版表示はコミット <code>67036729f</code> を示しています。
+          上流の mGBA は <a href="https://github.com/mgba-emu/mgba">github.com/mgba-emu/mgba</a>。</td></tr>
+        <tr><th>ライセンス本文</th><td><a href="vendor/mgba/LICENSE-MPL-2.0.txt">LICENSE-MPL-2.0.txt</a>（<a href="https://www.mozilla.org/MPL/2.0/">mozilla.org/MPL/2.0</a>）</td></tr>
+      </table>
+      <p>コアのバイナリ内には libpng と 7-Zip/LZMA SDK 由来と見られる文字列が含まれていることを確認しました。グルーコードは Emscripten（MIT/University of Illinois NCSA）と SDL2（zlib License）を使用しています。
+        これら同梱物の正確な一覧・版は上記ソースのビルド設定を参照してください（WebGBA 側では完全な一覧を検証していません）。</p>
+    </section>
+
+    <section>
+      <h2>ブラウザ内ビルドのツールチェーン（任意・別途取得）</h2>
+      <p><a href="build.html">ブラウザ内ビルド</a>は npm パッケージ <code>romdev-platform-gba@0.14.3</code> に含まれる arm-none-eabi gcc 14.2.0 / binutils 2.42 の WebAssembly 版を使います。
+        これらは <strong>GPL-3.0-or-later</strong>（libgcc は GCC Runtime Library Exception 付き）です。リポジトリには含めておらず、<code>npm run fetch:toolchain</code> で <code>vendor/toolchain/</code> にコピーします。
+        公開サーバに置く場合は GPL に従い対応するソースの入手方法を示してください（<a href="https://github.com/monteslu/romdev">github.com/monteslu/romdev</a> のビルドスクリプト、<a href="https://gcc.gnu.org/">GCC</a>、<a href="https://www.gnu.org/software/binutils/">binutils</a>）。
+        ビルドで生成した ROM にはこの GPL は及びません（libgcc のランタイム例外による）。</p>
+    </section>
+
+    <section>
+      <h2>WebGBA 本体・サンプル</h2>
+      <p>フロントエンド（<code>js/</code>, <code>css/</code>, HTML）、ミニアセンブラ、サンプルROM <code>roms/webgba-demo.gba</code>、<code>devkit/c-min/</code>、PNG変換スクリプトは本プロジェクトで作成したもので、MIT ライセンスです。
+        商用ROM・BIOS は同梱していません（mGBA 内蔵の HLE BIOS で動作します）。</p>
+    </section>
+  </main>
+</body>
+</html>

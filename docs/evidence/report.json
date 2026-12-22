@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-22T13:14:02.066Z",
+  "env": {
+    "browser": "chromium 161.0.8219.4",
+    "headless": true,
+    "platform": "win32",
+    "node": "v26.13.1"
+  },
+  "results": [
+    {
+      "name": "メイン: ?rom= で同梱サンプルROMが起動し描画される",
+      "ok": true,
+      "detail": "status=\"実行中: webgba-demo.gba\" core=mGBA 0.11-feature/wasm-8585-67036729f crossOriginIsolated=false"
+    },
+    {
+      "name": "メイン: キーボード（→で移動、Xで色変更=Aボタン）",
+      "ok": true,
+      "detail": "x 112→152, 色 index 0→1"
+    },
+    {
+      "name": "メイン: タッチボタン（十字キー左・A）",
+      "ok": true,
+      "detail": "x 152→132, 色 index→2"
+    },
+    {
+      "name": "メイン: 音量スライダーとミュートがコア音量に反映",
+      "ok": true,
+      "detail": "getVolume: 0.5 → mute 0 → 0.5"
+    },
+    {
+      "name": "メイン: 整数倍スケール（ビューポート別）",
+      "ok": true,
+      "detail": "1280x800→3x, 800x700→3x, 1920x1080→5x, 400x700→1x, 固定2x→480px"
+    },
+    {
+      "name": "メイン: フルスクリーン切替",
+      "ok": true,
+      "detail": "fullscreen 中の倍率 4x（ヘッドレスの画面サイズ基準）"
+    },
+    {
+      "name": "メイン: セーブステート保存→移動→読込で位置が戻る",
+      "ok": true,
+      "detail": "x 132→162→132, localStorage上のステート 2268 文字(base64)"
+    },
+    {
+      "name": "メイン: リロード後も localStorage のステートを読込できる",
+      "ok": true,
+      "detail": "x=132"
+    },
+    {
+      "name": "セーブ: SRAMがlocalStorageに保存され、リロードで引き継がれる",
+      "ok": true,
+      "detail": "key=webgba:save:gba:WEBGBA DEMOZWGJ, size=32768B, 起動回数 1→2（画面のブロック 2個）"
+    },
+    {
+      "name": "セーブ: 書き出し(.sav)→localStorage消去→読み込みで復元",
+      "ok": true,
+      "detail": "書き出し 32768B (count=2) → 消去で count=1 → 読み込み・再起動で count=3"
+    },
+    {
+      "name": "計測: メインページで10秒間のfps",
+      "ok": true,
+      "detail": "平均 60.02fps, 毎秒 [60,60,60,60,61,60,61,60,60,60], フレーム間隔 平均16.67ms/最大19.5ms"
+    },
+    {
+      "name": "埋め込み: embed.html?rom=…&autoplay=1 単体で起動",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "埋め込み: サンプルページ（iframe / data属性 / JS API）",
+      "ok": true,
+      "detail": "API: frames 61, pause/resume OK, saveState 1682B; data属性/iframe(クリック開始) 起動OK"
+    },
+    {
+      "name": "ブラウザ内ビルド: Cソース→.gba→実行（2回）",
+      "ok": true,
+      "detail": "1回目 1047ms (cc1 904ms, 844B) / 2回目 293ms (cc1 285ms, 844B)"
+    },
+    {
+      "name": "コンソールエラー 0件",
+      "ok": true,
+      "detail": "error/pageerror=0, warning=14"
+    }
+  ],
+  "metrics": {
+    "stateBase64Bytes": 2268,
+    "fps": {
+      "avg": 60.02,
+      "perSecond": [
+        60,
+        60,
+        60,
+        60,
+        61,
+        60,
+        61,
+        60,
+        60,
+        60
+      ],
+      "frameMsAvg": 16.67,
+      "frameMsMax": 19.5
+    },
+    "browserBuild": [
+      {
+        "ok": true,
+        "wall": 1047,
+        "timings": {
+          "cc1": 904,
+          "as(main)": 49,
+          "as(crt0)": 4,
+          "ld": 49,
+          "objcopy": 26,
+          "total": 1035
+        },
+        "size": 844
+      },
+      {
+        "ok": true,
+        "wall": 293,
+        "timings": {
+          "cc1": 285,
+          "as(main)": 2,
+          "as(crt0)": 2,
+          "ld": 3,
+          "objcopy": 2,
+          "total": 293
+        },
+        "size": 844
+      }
+    ]
+  },
+  "console": {
+    "errors": [],
+    "warningKinds": {
+      "The ScriptProcessorNode is deprecated. Use AudioWorkletNode instead. (https://bit.ly/audio": 10,
+      "[.WebGL-0x…]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due": 4
+    }
+  }
+}
