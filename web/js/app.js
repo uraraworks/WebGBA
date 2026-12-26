@@ -5,6 +5,7 @@ import { createVirtualPad, renderVpadSettings } from './vpad.js';
 import { attachScaler, toggleFullscreen } from './screen.js';
 import { attachDebug } from './debug.js';
 import { decodeRomFragment } from './studio/share.js';
+import { storage } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 const SAMPLE_ROM = 'roms/webgba-demo.gba';
@@ -17,8 +18,8 @@ const status = (msg, isError = false) => {
 };
 
 const prefs = Object.assign({ volume: 80, muted: false, scale: 'auto', debug: false },
-  JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
-const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  JSON.parse(storage.getItem(PREFS_KEY) || '{}'));
+const savePrefs = () => storage.setItem(PREFS_KEY, JSON.stringify(prefs));
 
 const player = new WebGBAPlayer({ canvas });
 window.webgba = { player }; // デバッグ・テスト用

@@ -10,6 +10,7 @@ import { attachSplitters, dialog } from './ui.js';
 import { WebGBAPlayer } from '../player.js';
 import { attachInput } from '../input.js';
 import { attachScaler } from '../screen.js';
+import { storage } from '../storage.js';
 
 const $ = (id) => document.getElementById(id);
 const LAST_KEY = 'webgba:studio:last';
@@ -82,7 +83,7 @@ function setProject(p, openPaths = []) {
   renderProblems();
   project = p;
   project.addEventListener('change', onProjectChange);
-  localStorage.setItem(LAST_KEY, p.id);
+  storage.setItem(LAST_KEY, p.id);
   $('projectName').textContent = p.name;
   document.title = `${p.name} - WebGBA Studio`;
   renderTree();
@@ -567,7 +568,7 @@ async function start() {
     await saveNow();
     log(`共有リンクからプロジェクト「${p.name}」を作成しました（${shared.files.length} ファイル）`, 'ok');
   } else {
-    const last = localStorage.getItem(LAST_KEY);
+    const last = storage.getItem(LAST_KEY);
     const json = last && (await loadProject(last));
     if (json) {
       setProject(new Project(json), json.files.filter((f) => /main\.c$/.test(f.path)).slice(0, 1).map((f) => f.path));
@@ -577,7 +578,7 @@ async function start() {
   const probe = await fetch('vendor/toolchain/cc1-arm.mjs', { method: 'HEAD' }).catch(() => null);
   if (!probe || !probe.ok) {
     $('btnBuild').disabled = true;
-    log('ツールチェーン未配置のためビルドできません。npm.cmd install → npm.cmd run fetch:toolchain を実行してください（README参照）。', 'e');
+    log('ツールチェーン未配置のためビルドできません。npm install → npm run fetch:toolchain を実行してください（README参照）。', 'e');
   }
   window.studio.ready = true;
 }

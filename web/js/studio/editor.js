@@ -1,5 +1,5 @@
 // エディタ層: Monaco Editor（web/vendor/monaco, MIT）を AMD ローダで読み込む。
-// 読み込めない場合はハイライトなしの textarea にフォールバックする（機能は大幅に減る。STATUS参照）。
+// 読み込めない場合はハイライトなしの textarea にフォールバックする（機能は大幅に減る）。
 
 const MONACO_BASE = new URL('../../vendor/monaco/vs', import.meta.url).href;
 

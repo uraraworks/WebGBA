@@ -1,4 +1,4 @@
-// ヘッドレスChromiumによる総合テスト。結果は docs/evidence/ にスクリーンショットと report.json として保存する。
+// ヘッドレスChromiumによる総合テスト。結果は test-results/ にスクリーンショットと report.json として保存する。
 // usage: node scripts/headless-test.js   （事前に npm run install:browser。ビルド検証は npm run fetch:toolchain 済みの場合のみ）
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = '0';
 const { chromium } = await import('playwright-core');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'docs', 'evidence');
+const outDir = path.join(root, 'test-results');
 fs.mkdirSync(outDir, { recursive: true });
 
 const results = [];
@@ -303,6 +303,17 @@ await check('埋め込み: embed.html?rom=…&autoplay=1 単体で起動', async
   const [sq] = await screenPixels(p, p.locator('#screen'), [[LAYOUT.start.x + 8, SQ_Y]]);
   assert(near(sq, rgbOf(COLORS[0])), `描画 ${sq}`);
   await p.screenshot({ path: path.join(outDir, '05-embed-standalone.png') });
+  await p.close();
+});
+await check('埋め込み: localStorage と IndexedDB を拒否されても起動する', async () => {
+  const p = watch(await context.newPage(), 'embed-denied');
+  await p.addInitScript(() => {
+    for (const k of ['localStorage', 'indexedDB']) {
+      Object.defineProperty(window, k, { get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); } });
+    }
+  });
+  await p.goto(base + 'embed.html?rom=roms/webgba-demo.gba&autoplay=1&vpad=on');
+  await p.waitForFunction(() => window.webgba?.player?.frames > 60, null, { timeout: 30000 });
   await p.close();
 });
 await check('埋め込み: サンプルページ（iframe / data属性 / JS API）', async () => {
