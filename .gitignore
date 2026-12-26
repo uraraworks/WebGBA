@@ -1,5 +1,4 @@
 node_modules/
-.claude/settings.local.json
 /out/
 *.log
 __pycache__/
@@ -8,4 +7,4 @@ __pycache__/
 # GPLツールチェーン（npm run fetch:toolchain で生成。リポジトリには含めない）
 /web/vendor/toolchain/
 /test-results/
-/docs/evidence/exported.sav
+.claude/

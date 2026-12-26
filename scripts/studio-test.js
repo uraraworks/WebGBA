@@ -1,6 +1,6 @@
 // スタジオ（studio.html）のヘッドレスChromium総合テスト。
 // サンプルを開く→編集→ビルド→実行→画素確認、エラー行ジャンプ、IndexedDB保存/復元、zip往復、PNG変換の往復、
-// 共有リンク、プレイヤー/埋め込みへの受け渡し、コンソールエラー0 を確認し、docs/evidence/ に保存する。
+// 共有リンク、プレイヤー/埋め込みへの受け渡し、コンソールエラー0 を確認し、test-results/ に保存する。
 // usage: node scripts/studio-test.js   （事前に npm run install:browser と npm run fetch:toolchain）
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,10 +12,10 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = '0';
 const { chromium } = await import('playwright-core');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'docs', 'evidence');
+const outDir = path.join(root, 'test-results');
 fs.mkdirSync(outDir, { recursive: true });
 if (!fs.existsSync(path.join(root, 'web', 'vendor', 'toolchain', 'cc1-arm.wasm'))) {
-  console.error('web/vendor/toolchain がありません。npm.cmd run fetch:toolchain を先に実行してください。');
+  console.error('web/vendor/toolchain がありません。npm run fetch:toolchain を先に実行してください。');
   process.exit(2);
 }
 
