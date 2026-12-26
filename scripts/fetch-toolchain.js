@@ -1,5 +1,5 @@
 // ブラウザ内ビルド用ツールチェーンを node_modules/romdev-platform-gba から web/vendor/toolchain/ へコピーする。
-// gcc/binutils は GPL-3.0-or-later のため git には含めない（.gitignore 済み）。公開サーバに置く場合は README の注意を参照。
+// gcc/binutils は GPL-3.0-or-later のため git には含めない（.gitignore 済み）。公開サイト（GitHub Pages）には .github/workflows/deploy.yml がこのスクリプトで取得して載せる。
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkgDir = path.join(root, 'node_modules', 'romdev-platform-gba');
 if (!fs.existsSync(pkgDir)) {
-  console.error('romdev-platform-gba が見つかりません。先に npm.cmd install を実行してください。');
+  console.error('romdev-platform-gba が見つかりません。先に npm install を実行してください。');
   process.exit(1);
 }
 const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
@@ -33,7 +33,8 @@ fs.writeFileSync(path.join(outDir, 'SOURCE.txt'), [
   `${pkg.name}@${pkg.version} から無改変コピー（${new Date().toISOString().slice(0, 10)}）`,
   'arm-none-eabi gcc 14.2.0 / binutils 2.42 (GPL-3.0-or-later), libgcc (GPL-3.0 + GCC Runtime Library Exception)',
   `ソース/ビルド手順: ${pkg.homepage}  (packages/romdevtools/scripts/BUILD_MAP.md, versions.json)`,
-  'GCC: https://gcc.gnu.org/  binutils: https://www.gnu.org/software/binutils/',
+  'romdev のソース（この版のコミット）: https://github.com/monteslu/romdev/tree/4ad88514879c9528ea8554b943a560b72b04f88e',
+  'GCC 14.2.0: https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/  binutils 2.42: https://ftp.gnu.org/gnu/binutils/',
   '',
   ...sums,
   '',

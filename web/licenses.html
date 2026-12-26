@@ -35,10 +35,17 @@
     </section>
 
     <section>
-      <h2>ブラウザ内ビルドのツールチェーン（任意・別途取得）</h2>
-      <p><a href="build.html">ブラウザ内ビルド</a>は npm パッケージ <code>romdev-platform-gba@0.14.3</code> に含まれる arm-none-eabi gcc 14.2.0 / binutils 2.42 の WebAssembly 版を使います。
-        これらは <strong>GPL-3.0-or-later</strong>（libgcc は GCC Runtime Library Exception 付き）です。リポジトリには含めておらず、<code>npm run fetch:toolchain</code> で <code>vendor/toolchain/</code> にコピーします。
-        公開サーバに置く場合は GPL に従い対応するソースの入手方法を示してください（<a href="https://github.com/monteslu/romdev">github.com/monteslu/romdev</a> のビルドスクリプト、<a href="https://gcc.gnu.org/">GCC</a>、<a href="https://www.gnu.org/software/binutils/">binutils</a>）。
+      <h2>ブラウザ内ビルドのツールチェーン: GCC / binutils（GPL-3.0-or-later）</h2>
+      <p><a href="studio.html">スタジオ</a>と<a href="build.html">ブラウザ内ビルド</a>は、arm-none-eabi gcc 14.2.0 / binutils 2.42 の WebAssembly 版を使います。
+        これらは <strong>GPL-3.0-or-later</strong>（libgcc は GCC Runtime Library Exception 3.1 付き）で配布されています。
+        Git リポジトリには含めていませんが、公開サイトでは <code>vendor/toolchain/</code> から無改変で配信しています。手元では <code>npm run fetch:toolchain</code> で同じ場所にコピーします。</p>
+      <table>
+        <tr><th>入手元</th><td>npm パッケージ <a href="https://www.npmjs.com/package/romdev-platform-gba/v/0.14.3"><code>romdev-platform-gba@0.14.3</code></a></td></tr>
+        <tr><th>ソースコード</th><td><a href="https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/">GCC 14.2.0</a>、<a href="https://ftp.gnu.org/gnu/binutils/">binutils 2.42（binutils-2.42.tar.*）</a>、
+          WebAssembly 版のビルドスクリプトは <a href="https://github.com/monteslu/romdev/tree/4ad88514879c9528ea8554b943a560b72b04f88e">github.com/monteslu/romdev（0.14.3 のコミット）</a>の <code>packages/romdevtools/scripts/</code></td></tr>
+        <tr><th>ライセンス本文</th><td><a href="licenses/GPL-3.0.txt">GPL-3.0.txt</a>、<a href="https://www.gnu.org/licenses/gcc-exception-3.1.html">GCC Runtime Library Exception 3.1</a></td></tr>
+      </table>
+      <p>ブラウザで動かすため、読み込み時にメモリ上で実行環境の判定を 1 箇所だけ置き換えています（配信ファイルは無改変。処理は <code>js/build/toolchain.js</code>）。
         ビルドで生成した ROM にはこの GPL は及びません（libgcc のランタイム例外による）。</p>
     </section>
 
@@ -56,6 +63,8 @@
       <h2>WebGBA 本体・サンプル</h2>
       <p>フロントエンド（<code>js/</code>, <code>css/</code>, HTML）、ミニアセンブラ、サンプルROM <code>roms/webgba-demo.gba</code>・入力確認ROM <code>roms/input-test.gba</code>、<code>devkit/c-min/</code>、スタジオのサンプル <code>studio/samples/sprite-demo/</code>（画像含む）、PNG変換スクリプトは本プロジェクトで作成したもので、MIT ライセンスです。
         商用ROM・BIOS は同梱していません（mGBA 内蔵の HLE BIOS で動作します）。</p>
+      <p>ソースコード: <a href="https://github.com/uraraworks/WebGBA">github.com/uraraworks/WebGBA</a></p>
+      <p>WebGBA は任天堂株式会社とは関係のない非公式のプロジェクトです。「ゲームボーイアドバンス」「Game Boy Advance」は任天堂の商標です。</p>
     </section>
   </main>
 </body>
