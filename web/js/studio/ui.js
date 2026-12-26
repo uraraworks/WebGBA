@@ -1,10 +1,11 @@
 // スタジオのUI小物: パネル分割のドラッグ、モーダル（入力/確認/表示）
+import { storage } from '../storage.js';
 
 const SIZE_KEY = 'webgba:studio:layout';
 
 /** .splitter[data-split] をドラッグして CSS 変数 --w-side / --w-right / --h-preview を変える */
 export function attachSplitters(root, onResize) {
-  const saved = JSON.parse(localStorage.getItem(SIZE_KEY) || '{}');
+  const saved = JSON.parse(storage.getItem(SIZE_KEY) || '{}');
   const vars = { side: '--w-side', right: '--w-right', preview: '--h-preview' };
   const limits = { side: [120, 600], right: [260, 1200], preview: [120, 1200] };
   for (const [k, v] of Object.entries(saved)) if (vars[k]) root.style.setProperty(vars[k], `${v}px`);
@@ -28,7 +29,7 @@ export function attachSplitters(root, onResize) {
         sp.classList.remove('dragging');
         sp.removeEventListener('pointermove', move);
         sp.removeEventListener('pointerup', up);
-        localStorage.setItem(SIZE_KEY, JSON.stringify(saved));
+        storage.setItem(SIZE_KEY, JSON.stringify(saved));
       };
       sp.addEventListener('pointermove', move);
       sp.addEventListener('pointerup', up);

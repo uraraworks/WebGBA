@@ -12,7 +12,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH = '0';
 const { chromium } = await import('playwright-core');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'docs', 'evidence');
+const outDir = path.join(root, 'test-results');
 fs.mkdirSync(outDir, { recursive: true });
 
 const results = [];

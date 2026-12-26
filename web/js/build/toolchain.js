@@ -1,4 +1,4 @@
-// ブラウザ内Cビルドの最小経路（試作）。
+// ブラウザ内Cビルドの最小経路。
 // arm-none-eabi-gcc 14.2 / binutils 2.42 の Wasm ビルド（npm: romdev-platform-gba 0.14.3, GPL-3.0-or-later）の
 // cc1 → as → ld → objcopy を1本ずつ callMain で実行する。libc は使わず、自作 crt0 とリンカスクリプトで .gba を作る。
 // 同パッケージのグルーは Node 専用ビルド（ENVIRONMENT_IS_NODE=true 固定）なので、ブラウザでは読み込み時に

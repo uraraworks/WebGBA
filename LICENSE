@@ -24,6 +24,9 @@ SOFTWARE.
 This license applies to the WebGBA frontend, tools, templates and sample ROM.
 It does NOT apply to third-party components:
   - web/vendor/mgba/ : mGBA WebAssembly build, Mozilla Public License 2.0
-    (see web/vendor/mgba/LICENSE-MPL-2.0.txt and README.md "ライセンス表示")
+    (see web/vendor/mgba/LICENSE-MPL-2.0.txt and web/licenses.html)
+  - web/vendor/monaco/ : Monaco Editor, MIT License, (c) Microsoft Corporation
+    (see web/vendor/monaco/LICENSE and ThirdPartyNotices.txt)
   - web/vendor/toolchain/ (not in git, created by `npm run fetch:toolchain`):
     GCC / binutils, GPL-3.0-or-later (libgcc: GCC Runtime Library Exception)
+    (see web/licenses/GPL-3.0.txt and web/licenses.html; also served by the public site)

@@ -45,7 +45,7 @@ make -j8         # フォルダ名.gba ができる
 
 ## 4. WebGBA で動かす・公開する
 
-- **手元で試す**: `npm.cmd run serve` で起動し、<http://127.0.0.1:8080/> に .gba をドラッグ＆ドロップ。
+- **手元で試す**: `npm run serve` で起動し、<http://127.0.0.1:8080/> に .gba をドラッグ＆ドロップ。
 - **URL で起動**: ROM を `web/roms/` に置き、`index.html?rom=roms/mygame.gba` を開く。
 - **公開**: `web/` フォルダをそのまま静的ホスティング（GitHub Pages 等）に置くだけで動きます。特別な HTTP ヘッダは不要です。
 - **他サイトに埋め込む**: `embed.html?rom=...` を iframe で読むか、`webgba-embed.js` を使います（ルートの README 参照）。

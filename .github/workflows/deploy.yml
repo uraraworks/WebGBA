@@ -1,0 +1,46 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  # 公開途中で打ち切ると配信側に中途半端な状態が残ることがあるため、順番待ちさせる
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # スタジオのビルドに使う gcc/binutils（GPL）。git には含めず、公開時に npm から取得して載せる
+      - run: npm run fetch:toolchain
+      - run: npm test
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+  deploy:
+    # プルリクエストではテストだけ行う。リポジトリが非公開の間も公開しない
+    if: github.event_name != 'pull_request' && !github.event.repository.private
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

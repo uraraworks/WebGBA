@@ -6,12 +6,13 @@
 // コア自体は改変せず、公開APIと Module.FS だけを使う。
 import mGBA from '../vendor/mgba/mgba.js';
 import { bytesToBase64, base64ToBytes } from './b64.js';
+import { storage as defaultStorage } from './storage.js';
 
 export const BUTTONS = ['a', 'b', 'select', 'start', 'right', 'left', 'up', 'down', 'r', 'l'];
 const STATE_SLOT = 0;
 
 export class WebGBAPlayer extends EventTarget {
-  constructor({ canvas, storage = globalThis.localStorage, prefix = 'webgba:' }) {
+  constructor({ canvas, storage = defaultStorage, prefix = 'webgba:' }) {
     super();
     this.canvas = canvas;
     this.storage = storage;
@@ -34,7 +35,9 @@ export class WebGBAPlayer extends EventTarget {
     // mGBA(SDL2)はcanvasのidを参照する場合があるためidを保証しておく
     if (!this.canvas.id) this.canvas.id = 'canvas';
     this.core = await mGBA({ canvas: this.canvas });
-    await this.core.FSInit();
+    // コアの FSInit() は使わない。/data を IndexedDB と同期するため、保存が拒否される埋め込み先で起動が止まる。
+    // WebGBA はセーブ/ステートを localStorage で管理しているので、メモリ上のフォルダだけで足りる。
+    for (const dir of ['', '/games', '/saves', '/states', '/cheats', '/screenshots', '/patches']) this.core.FS.mkdir(`/data${dir}`);
     // ROM読み込み前でも SDL がページ全体の keypress を preventDefault するため、起動直後に止める
     // （止めないとスタジオのエディタ等で文字入力ができない）
     this.core.toggleInput(false);

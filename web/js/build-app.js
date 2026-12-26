@@ -3,6 +3,7 @@ import { WebGBAPlayer } from './player.js';
 import { attachInput } from './input.js';
 import { attachScaler } from './screen.js';
 import { attachDebug } from './debug.js';
+import { storage } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
 const SRC_KEY = 'webgba:build:src';
@@ -44,7 +45,7 @@ window.webgbaBuild = { player, results, build: () => build() };
 
 async function build() {
   $('btnBuild').disabled = true;
-  localStorage.setItem(SRC_KEY, $('src').value);
+  storage.setItem(SRC_KEY, $('src').value);
   const t0 = performance.now();
   try {
     const r = await call({ cmd: 'build', source: $('src').value, opt: $('opt').value });
@@ -83,7 +84,7 @@ $('btnDownload').addEventListener('click', () => {
 });
 $('btnResetSrc').addEventListener('click', () => {
   $('src').value = sample;
-  localStorage.removeItem(SRC_KEY);
+  storage.removeItem(SRC_KEY);
 });
 $('src').addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
@@ -96,11 +97,11 @@ $('src').addEventListener('keydown', (e) => {
 
 (async () => {
   sample = await (await fetch('devkit/c-min/main.c')).text();
-  $('src').value = localStorage.getItem(SRC_KEY) || sample;
+  $('src').value = storage.getItem(SRC_KEY) || sample;
   await player.init();
   const probe = await fetch('vendor/toolchain/cc1-arm.mjs', { method: 'HEAD' });
   if (!probe.ok) {
-    status('ツールチェーン未配置です。npm.cmd install の後 npm.cmd run fetch:toolchain を実行してください（README参照）', true);
+    status('ツールチェーン未配置です。npm install の後 npm run fetch:toolchain を実行してください（README参照）', true);
     $('btnBuild').disabled = true;
     return;
   }

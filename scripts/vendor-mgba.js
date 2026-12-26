@@ -1,5 +1,5 @@
 // node_modules の @thenick775/mgba-wasm から、配信に必要なファイルだけを web/vendor/mgba/ へ無改変でコピーする。
-// コアは改変しない（BRIEF）。コピー後に SHA-256 を記録し、改変していないことを後から確認できるようにする。
+// コアは改変しない。コピー後に SHA-256 を記録し、改変していないことを後から確認できるようにする。
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

@@ -4,6 +4,7 @@
 // - 押下は input.js の ButtonState に `vpad:<pointerId>` という入力元で渡すので、キーボード・ゲームパッドと
 //   同じボタンを同時に押しても、全部離すまで押下が保たれる（競合しない）。
 // - 設定（表示: 自動/常時/非表示、十字キーの左右、配置: 画面に重ねる/画面の下、サイズ、不透明度）は localStorage に保存。
+import { storage as defaultStorage } from './storage.js';
 
 export const VPAD_KEY = 'webgba:vpad';
 export const VPAD_DEFAULTS = Object.freeze({ mode: 'auto', side: 'left', place: 'auto', size: 100, opacity: 55 });
@@ -25,14 +26,14 @@ export function normalizeVpadSettings(s = {}) {
   return out;
 }
 
-export function loadVpadSettings(storage = globalThis.localStorage) {
+export function loadVpadSettings(storage = defaultStorage) {
   try {
     return normalizeVpadSettings(JSON.parse(storage?.getItem(VPAD_KEY) || '{}'));
   } catch {
     return { ...VPAD_DEFAULTS };
   }
 }
-export function saveVpadSettings(s, storage = globalThis.localStorage) {
+export function saveVpadSettings(s, storage = defaultStorage) {
   try {
     storage?.setItem(VPAD_KEY, JSON.stringify(normalizeVpadSettings(s)));
   } catch {
